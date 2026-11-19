@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import {
+  BookOpenText,
   FolderTree,
   GraduationCap,
   HandCoins,
@@ -10,6 +11,7 @@ import {
   Landmark,
   LayoutDashboard,
   MessageSquare,
+  MessageSquareQuote,
   Settings,
   SlidersHorizontal,
 } from "lucide-react";
@@ -47,6 +49,16 @@ export function AdminShell({ children }: { children: ReactNode }) {
       href: "/admin/inbox",
       label: "Contact Inbox",
       icon: Inbox,
+    },
+    {
+      href: "/admin/success-stories",
+      label: "Success Stories",
+      icon: BookOpenText,
+    },
+    {
+      href: "/admin/testimonials",
+      label: "Testimonials",
+      icon: MessageSquareQuote,
     },
     { href: "/admin/donors", label: "Donors", icon: HeartHandshake },
     {

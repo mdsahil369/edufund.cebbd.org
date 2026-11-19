@@ -206,6 +206,42 @@ export interface Achievement {
   metric?: string;
 }
 
+/* --------------------------- Success stories -------------------------- */
+
+/** An extra gallery image attached to a success story. */
+export interface SuccessStoryImage {
+  id: string;
+  storyId: string;
+  url: string;
+  caption: string;
+  order: number;
+}
+
+export interface SuccessStory {
+  id: string;
+  slug: string;
+  title: string;
+  excerpt: string;
+  featureImage?: string;
+  /** Sanitised rich HTML for the detail page. */
+  content: string;
+  published: boolean;
+  order: number;
+  createdAt: string;
+  images: SuccessStoryImage[];
+}
+
+/** A student quote shown in the home page carousel. */
+export interface StudentTestimonial {
+  id: string;
+  studentName: string;
+  image?: string;
+  quote: string;
+  published: boolean;
+  order: number;
+  createdAt: string;
+}
+
 export interface BankDetails {
   bankName: string;
   accountName: string;

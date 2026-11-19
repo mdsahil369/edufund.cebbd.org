@@ -20,7 +20,7 @@ import { useDemoData } from "@/lib/store/demo-store";
 const exploreLinks = [
   { href: "/about", label: "About CEBBD" },
   { href: "/students", label: "Student Archive" },
-  { href: "/achievements", label: "Achievements" },
+  { href: "/success-stories", label: "Success Story" },
   { href: "/contact", label: "Contact Us" },
 ];
 

@@ -41,7 +41,7 @@ const navItems = [
   { href: "/", label: "Home" },
   { href: "/about", label: "About Us" },
   { href: "/students", label: "Student Archive" },
-  { href: "/achievements", label: "Achievements" },
+  { href: "/success-stories", label: "Success Story" },
   { href: "/contact", label: "Contact" },
 ];
 

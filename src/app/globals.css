@@ -206,6 +206,75 @@
     scrollbar-width: thin;
     scrollbar-color: #cbd5e1 transparent;
   }
+
+  /* Story detail content written in the admin panel (pasted from Word or HTML). */
+  .story-content {
+    @apply text-[14.5px] leading-[1.75] text-slate-muted;
+  }
+  .story-content > * + * {
+    @apply mt-4;
+  }
+  .story-content h1 {
+    @apply mt-8 text-2xl leading-tight font-extrabold text-navy sm:text-[1.8rem];
+  }
+  .story-content h2 {
+    @apply mt-8 text-xl leading-snug font-bold text-navy sm:text-[1.45rem];
+  }
+  .story-content h3 {
+    @apply mt-6 text-[17px] font-bold text-navy;
+  }
+  .story-content h4,
+  .story-content h5,
+  .story-content h6 {
+    @apply mt-5 text-[15px] font-bold text-navy;
+  }
+  .story-content p {
+    @apply text-[14.5px] leading-[1.75] text-slate-muted;
+  }
+  .story-content strong,
+  .story-content b {
+    @apply font-semibold text-ink;
+  }
+  .story-content a {
+    @apply font-medium text-brand-dark underline underline-offset-2;
+  }
+  .story-content ul {
+    @apply list-disc space-y-1.5 pl-5;
+  }
+  .story-content ol {
+    @apply list-decimal space-y-1.5 pl-5;
+  }
+  .story-content blockquote {
+    @apply border-l-4 border-brand/30 bg-brand-soft px-4 py-3 text-[14px] italic text-ink;
+  }
+  .story-content img {
+    @apply h-auto max-w-full rounded-xl border border-border;
+  }
+  .story-content figure {
+    @apply space-y-2;
+  }
+  .story-content figcaption {
+    @apply text-[11.5px] text-slate-muted;
+  }
+  .story-content hr {
+    @apply my-6 border-border;
+  }
+  .story-content table {
+    @apply my-5 w-full border-collapse overflow-hidden rounded-lg text-[13px];
+  }
+  .story-content thead th {
+    @apply border border-border bg-surface px-3 py-2 text-left align-top font-bold text-navy;
+  }
+  .story-content td,
+  .story-content th {
+    @apply border border-border px-3 py-2 text-left align-top;
+  }
+  .story-content tbody tr:nth-child(even) {
+    @apply bg-surface/60;
+  }
+  .story-content caption {
+    @apply mt-2 text-[11.5px] text-slate-muted;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
