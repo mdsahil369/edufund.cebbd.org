@@ -14,7 +14,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { ImageUploadField } from "@/components/admin/image-uploader";
 import {
   deleteTestimonialAction,
@@ -111,7 +110,7 @@ export function AdminTestimonials({ testimonials }: AdminTestimonialsProps) {
     <div className="space-y-6">
       <PageHeader
         title="Student Testimonials"
-        description="Student quotes shown in the automatic carousel on the homepage, directly below the featured students."
+        description="Testimonial images shown in the automatic carousel at the top of the homepage. The image can already carry the student's message."
         action={
           <Button onClick={startCreate}>
             <Plus className="size-4" />
@@ -125,8 +124,8 @@ export function AdminTestimonials({ testimonials }: AdminTestimonialsProps) {
           <MessageSquareQuote className="mx-auto size-8 text-slate-muted" />
           <p className="mt-3 text-sm font-semibold text-navy">No testimonials yet</p>
           <p className="mt-1 text-[12.5px] text-slate-muted">
-            Add a student&apos;s photo, name and a short quote in their own words.
-            The homepage carousel appears as soon as the first one is published.
+            Add a testimonial image and the student&apos;s name. The homepage
+            carousel appears as soon as the first one is published.
           </p>
           <Button className="mt-4" onClick={startCreate}>
             <Plus className="size-4" />
@@ -138,37 +137,34 @@ export function AdminTestimonials({ testimonials }: AdminTestimonialsProps) {
           {testimonials.map((testimonial) => (
             <article
               key={testimonial.id}
-              className="flex flex-col rounded-2xl border border-border bg-white p-4"
+              className="flex flex-col overflow-hidden rounded-2xl border border-border bg-white"
             >
-              <div className="flex items-center gap-3">
-                {testimonial.image ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={testimonial.image}
-                    alt=""
-                    className="size-12 shrink-0 rounded-full object-cover"
-                  />
-                ) : (
-                  <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-brand-light text-[13px] font-bold text-brand-dark">
-                    {testimonial.studentName.slice(0, 2).toUpperCase()}
-                  </span>
-                )}
-                <div className="min-w-0">
-                  <p className="truncate text-[13.5px] font-bold text-navy">
-                    {testimonial.studentName}
-                  </p>
-                  <p className="text-[10.5px] text-slate-muted">
-                    Order {testimonial.order} ·{" "}
-                    {testimonial.published ? "Published" : "Hidden"}
-                  </p>
+              {testimonial.image ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={testimonial.image}
+                  alt=""
+                  className="aspect-[4/5] w-full bg-surface object-contain"
+                />
+              ) : (
+                <div className="flex aspect-[4/5] w-full items-center justify-center bg-brand-light text-[28px] font-bold text-brand-dark">
+                  {testimonial.studentName.slice(0, 2).toUpperCase()}
                 </div>
-              </div>
+              )}
 
-              <p className="mt-3 line-clamp-4 flex-1 text-[12.5px] leading-relaxed text-slate-muted">
-                “{testimonial.quote}”
+              <div className="flex items-center justify-between gap-3 px-4 pt-4">
+                <p className="min-w-0 truncate text-[13.5px] font-bold text-navy">
+                  {testimonial.studentName}
+                </p>
+                <span className="shrink-0 rounded-full bg-surface px-2 py-0.5 text-[10.5px] font-medium text-slate-muted">
+                  {testimonial.published ? "Published" : "Hidden"}
+                </span>
+              </div>
+              <p className="px-4 pt-0.5 text-[10.5px] text-slate-muted">
+                Order {testimonial.order}
               </p>
 
-              <div className="mt-4 flex gap-2 border-t border-border pt-3">
+              <div className="mt-4 flex gap-2 border-t border-border p-3">
                 <Button
                   variant="outline"
                   size="sm"
@@ -204,14 +200,15 @@ export function AdminTestimonials({ testimonials }: AdminTestimonialsProps) {
               {form.id ? "Edit testimonial" : "Add testimonial"}
             </DialogTitle>
             <DialogDescription>
-              Shown in the homepage carousel with the student&apos;s photo and name.
+              Upload the testimonial image. The image carries the student&apos;s
+              message, so it shows on its own in the homepage carousel.
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4">
             <div>
               <label htmlFor="testimonial-name" className="mb-1 block text-[11.5px] font-semibold text-ink">
-                Student name
+                Student name (admin label)
               </label>
               <Input
                 id="testimonial-name"
@@ -230,24 +227,9 @@ export function AdminTestimonials({ testimonials }: AdminTestimonialsProps) {
               value={form.image}
               onChange={(url) => setForm((current) => ({ ...current, image: url }))}
               onRemove={() => setForm((current) => ({ ...current, image: "" }))}
-              label="Student photo"
-              hint="A square photo works best — it is shown in a circle."
+              label="Testimonial image"
+              hint="Upload the finished testimonial image. Use a portrait (4:5) image for the homepage carousel."
             />
-
-            <div>
-              <label htmlFor="testimonial-quote" className="mb-1 block text-[11.5px] font-semibold text-ink">
-                Quote
-              </label>
-              <Textarea
-                id="testimonial-quote"
-                rows={4}
-                value={form.quote}
-                onChange={(event) =>
-                  setForm((current) => ({ ...current, quote: event.target.value }))
-                }
-                placeholder="In the student's own words…"
-              />
-            </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div>

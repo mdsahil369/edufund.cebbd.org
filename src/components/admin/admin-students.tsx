@@ -27,7 +27,6 @@ import { StatusPill, campaignStatusTone } from "@/components/shared/status-pill"
 import { PageHeader } from "@/components/shared/page-header";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
   DialogContent,
@@ -850,7 +849,6 @@ function StudentForm({
   });
 
   const fullName = watch("fullName");
-  const featured = watch("featured");
 
   const handleFile = (file: File | undefined) => {
     if (!file) return;
@@ -1381,16 +1379,6 @@ function StudentForm({
                   </SelectContent>
                 </Select>
               </div>
-            </div>
-            <div className="flex items-center gap-2.5 sm:col-span-2">
-              <Checkbox
-                id="featured"
-                checked={featured}
-                onCheckedChange={(checked) => setValue("featured", checked === true)}
-              />
-              <label htmlFor="featured" className="text-[12px] font-medium text-ink">
-                Feature this student on the homepage
-              </label>
             </div>
           </div>
         </section>

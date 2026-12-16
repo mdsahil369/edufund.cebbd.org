@@ -11,15 +11,20 @@ import {
 import { Button } from "@/components/ui/button";
 import { StudentAvatar } from "@/components/students/student-avatar";
 import { FundingProgress } from "@/components/students/funding-progress";
+import {
+  HeroTestimonialCarousel,
+  type HeroTestimonialImage,
+} from "@/components/home/hero-testimonial-carousel";
 import type { FundingSummary, PublicStudent } from "@/types";
 import { formatMoney } from "@/lib/currency";
 
 interface HeroProps {
-  featuredStudent: PublicStudent;
-  funding: FundingSummary;
+  testimonials: HeroTestimonialImage[];
+  featuredStudent?: PublicStudent;
+  funding?: FundingSummary;
 }
 
-export function HomeHero({ featuredStudent, funding }: HeroProps) {
+export function HomeHero({ testimonials, featuredStudent, funding }: HeroProps) {
   return (
     <section className="relative overflow-hidden bg-white">
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
@@ -102,117 +107,104 @@ export function HomeHero({ featuredStudent, funding }: HeroProps) {
         </div>
 
         <div className="relative mx-auto w-full max-w-[470px] lg:mx-0 lg:ml-auto">
-          <div
-            className="absolute -inset-5 rounded-[2.6rem] bg-brand-light/70 blur-2xl"
-            aria-hidden="true"
-          />
-
-          <div className="relative overflow-hidden rounded-[2rem] bg-navy p-5 shadow-[0_30px_80px_-30px_rgba(16,42,67,0.55)] sm:p-6">
-            <div className="pattern-grid absolute inset-0 opacity-80" aria-hidden="true" />
-            <div
-              className="absolute -top-16 -right-16 size-52 rounded-full bg-brand/25 blur-2xl"
-              aria-hidden="true"
-            />
-
-            <div className="relative flex items-center justify-between">
-              <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/45">
-                  Featured student
-                </p>
-                <p className="mt-1 text-sm font-semibold text-white">
-                  Your support at work
-                </p>
-              </div>
-              <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-semibold text-emerald-200">
-                <BadgeCheck className="size-3" />
-                Verified
-              </span>
-            </div>
-
-            <div className="relative mt-5 rounded-2xl border border-white/10 bg-white/[0.07] p-4 backdrop-blur-sm">
-              <div className="flex items-center gap-3">
-                <StudentAvatar
-                  name={featuredStudent.fullName}
-                  photoUrl={featuredStudent.photoUrl}
-                  size="md"
-                  className="ring-2 ring-white/20"
-                />
-                <div className="min-w-0">
-                  <p className="truncate text-[15px] font-bold text-white">
-                    {featuredStudent.fullName}
-                  </p>
-                  <p className="mt-0.5 flex items-center gap-1 truncate text-[11px] text-white/55">
-                    <GraduationCap className="size-3.5 shrink-0" />
-                    {featuredStudent.institution}
-                  </p>
-                </div>
-              </div>
-
-              <div className="mt-4">
-                <div className="flex items-end justify-between gap-3 text-[11px]">
-                  <span className="font-bold text-white">
-                    {formatMoney(funding.raised)}
-                  </span>
-                  <span className="text-right text-white/50">
-                    of {formatMoney(funding.required)}
-                  </span>
-                </div>
-                <FundingProgress
-                  percent={funding.percent}
-                  className="mt-2 h-2 bg-white/10"
-                  barClassName="bg-gradient-to-r from-emerald-300 to-brand"
-                />
-              </div>
-
-              <div className="mt-3 flex items-center justify-between text-[10.5px] text-white/45">
-                <span>{funding.percent}% funded</span>
-                <span>
-                  {funding.supporterCount} verified{" "}
-                  {funding.supporterCount === 1 ? "supporter" : "supporters"}
-                </span>
-              </div>
-            </div>
-
-            <div className="relative mt-3 grid grid-cols-2 gap-3">
-              <div className="rounded-xl border border-white/10 bg-white/[0.05] p-3">
-                <p className="text-[10px] text-white/45">Monthly support</p>
-                <p className="mt-1 text-sm font-bold text-white">From $9 / month</p>
-              </div>
-              <div className="rounded-xl border border-white/10 bg-white/[0.05] p-3">
-                <p className="text-[10px] text-white/45">Verification</p>
-                <p className="mt-1 text-sm font-bold text-white">Checked by our team</p>
-              </div>
-            </div>
-
-            <Button asChild variant="white" className="relative mt-4 w-full">
-              <Link href={`/students/${featuredStudent.slug}`}>
-                Read {featuredStudent.fullName.split(" ")[0]}&apos;s story
-                <ArrowRight className="size-4" />
-              </Link>
-            </Button>
-          </div>
-
-          <div className="absolute -top-5 -right-3 hidden items-center gap-2.5 rounded-xl border border-border bg-white px-3.5 py-2.5 shadow-lg sm:flex">
-            <span className="inline-flex size-8 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
-              <BadgeCheck className="size-4" />
-            </span>
-            <div>
-              <p className="text-[10px] font-medium text-slate-muted">Donation checked</p>
-              <p className="text-xs font-bold text-navy">Verified by our team</p>
-            </div>
-          </div>
-
-          <div className="absolute -bottom-5 -left-3 hidden items-center gap-2.5 rounded-xl border border-border bg-white px-3.5 py-2.5 shadow-lg sm:flex">
-            <span className="inline-flex size-8 items-center justify-center rounded-full bg-brand-light text-brand-dark">
-              <Heart className="size-4" />
-            </span>
-            <div>
-              <p className="text-[10px] font-medium text-slate-muted">Paid directly</p>
-              <p className="text-xs font-bold text-navy">To the institution</p>
-            </div>
-          </div>
+          {testimonials.length > 0 ? (
+            <HeroTestimonialCarousel testimonials={testimonials} />
+          ) : featuredStudent && funding ? (
+            <FeaturedStudentCard student={featuredStudent} funding={funding} />
+          ) : null}
         </div>
       </div>
     </section>
+  );
+}
+
+function FeaturedStudentCard({
+  student,
+  funding,
+}: {
+  student: PublicStudent;
+  funding: FundingSummary;
+}) {
+  return (
+    <div className="relative">
+      <div
+        className="absolute -inset-5 rounded-[2.6rem] bg-brand-light/70 blur-2xl"
+        aria-hidden="true"
+      />
+
+      <div className="relative overflow-hidden rounded-[2rem] bg-navy p-5 shadow-[0_30px_80px_-30px_rgba(16,42,67,0.55)] sm:p-6">
+        <div className="pattern-grid absolute inset-0 opacity-80" aria-hidden="true" />
+        <div
+          className="absolute -top-16 -right-16 size-52 rounded-full bg-brand/25 blur-2xl"
+          aria-hidden="true"
+        />
+
+        <div className="relative flex items-center justify-between">
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/45">
+              Featured student
+            </p>
+            <p className="mt-1 text-sm font-semibold text-white">
+              Your support at work
+            </p>
+          </div>
+          <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-semibold text-emerald-200">
+            <BadgeCheck className="size-3" />
+            Verified
+          </span>
+        </div>
+
+        <div className="relative mt-5 rounded-2xl border border-white/10 bg-white/[0.07] p-4 backdrop-blur-sm">
+          <div className="flex items-center gap-3">
+            <StudentAvatar
+              name={student.fullName}
+              photoUrl={student.photoUrl}
+              size="md"
+              className="ring-2 ring-white/20"
+            />
+            <div className="min-w-0">
+              <p className="truncate text-[15px] font-bold text-white">
+                {student.fullName}
+              </p>
+              <p className="mt-0.5 flex items-center gap-1 truncate text-[11px] text-white/55">
+                <GraduationCap className="size-3.5 shrink-0" />
+                {student.institution}
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-4">
+            <div className="flex items-end justify-between gap-3 text-[11px]">
+              <span className="font-bold text-white">
+                {formatMoney(funding.raised)}
+              </span>
+              <span className="text-right text-white/50">
+                of {formatMoney(funding.required)}
+              </span>
+            </div>
+            <FundingProgress
+              percent={funding.percent}
+              className="mt-2 h-2 bg-white/10"
+              barClassName="bg-gradient-to-r from-emerald-300 to-brand"
+            />
+          </div>
+
+          <div className="mt-3 flex items-center justify-between text-[10.5px] text-white/45">
+            <span>{funding.percent}% funded</span>
+            <span>
+              {funding.supporterCount} verified{" "}
+              {funding.supporterCount === 1 ? "supporter" : "supporters"}
+            </span>
+          </div>
+        </div>
+
+        <Button asChild variant="white" className="relative mt-4 w-full">
+          <Link href={`/students/${student.slug}`}>
+            Read {student.fullName.split(" ")[0]}&apos;s story
+            <ArrowRight className="size-4" />
+          </Link>
+        </Button>
+      </div>
+    </div>
   );
 }

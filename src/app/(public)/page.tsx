@@ -8,7 +8,6 @@ import { TrustSection } from "@/components/home/trust-section";
 import { HomeCtaSection } from "@/components/home/home-cta";
 import { StudentCard } from "@/components/students/student-card";
 import { SuccessStoriesGrid } from "@/components/stories/success-stories-grid";
-import { TestimonialsGrid } from "@/components/stories/testimonials-grid";
 import { SectionHeading } from "@/components/shared/section-heading";
 import { Button } from "@/components/ui/button";
 import { getFeaturedStudents } from "@/lib/services/students";
@@ -45,20 +44,23 @@ export default async function HomePage() {
   const heroStudent = featured[0];
   const heroFunding = heroStudent
     ? fundingForStudent(heroStudent, totals)
-    : {
-        required: 0,
-        raised: 0,
-        remaining: 0,
-        percent: 0,
-        approvedDonationCount: 0,
-        supporterCount: 0,
-      };
+    : undefined;
+  // The hero shows testimonial images that already contain their own text.
+  const heroTestimonials = testimonials
+    .filter((testimonial) => Boolean(testimonial.image))
+    .map((testimonial) => ({
+      id: testimonial.id,
+      image: testimonial.image as string,
+      name: testimonial.studentName,
+    }));
 
   return (
     <>
-      {heroStudent && (
-        <HomeHero featuredStudent={heroStudent} funding={heroFunding} />
-      )}
+      <HomeHero
+        testimonials={heroTestimonials}
+        featuredStudent={heroStudent}
+        funding={heroFunding}
+      />
       <ImpactStatsSection />
 
       {stories.length > 0 && (
@@ -119,19 +121,6 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
-
-      {testimonials.length > 0 && (
-        <section className="border-y border-border bg-surface py-14 sm:py-16">
-          <div className="container-page">
-            <SectionHeading
-              eyebrow="In their words"
-              title="What our students say"
-              description="Students on what a sponsorship changed for them — in their own words."
-            />
-            <TestimonialsGrid testimonials={testimonials} className="mt-10" />
-          </div>
-        </section>
-      )}
 
       <HowItWorksSection />
       <TrustSection />

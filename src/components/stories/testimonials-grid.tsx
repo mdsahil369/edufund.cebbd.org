@@ -27,9 +27,11 @@ export function TestimonialCard({
       >
         &ldquo;
       </span>
-      <blockquote className="mt-1 line-clamp-6 text-[13.5px] leading-relaxed text-slate-muted">
-        {testimonial.quote}
-      </blockquote>
+      {testimonial.quote ? (
+        <blockquote className="mt-1 line-clamp-6 text-[13.5px] leading-relaxed text-slate-muted">
+          {testimonial.quote}
+        </blockquote>
+      ) : null}
       <figcaption className="mt-5 flex items-center gap-3 border-t border-border pt-4">
         {testimonial.image ? (
           <Image

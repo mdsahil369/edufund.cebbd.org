@@ -83,9 +83,10 @@ export async function saveTestimonialAction(
     return { ok: false, error: "Enter the student's name (2–80 characters)." };
   }
 
+  // The quote is optional: a testimonial image can already contain the text.
   const quote = input.quote.trim();
-  if (quote.length < 20 || quote.length > 600) {
-    return { ok: false, error: "Write a quote between 20 and 600 characters." };
+  if (quote.length > 600) {
+    return { ok: false, error: "Keep the quote under 600 characters." };
   }
 
   const payload = {

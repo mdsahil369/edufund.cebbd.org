@@ -4,7 +4,6 @@ import Link from "next/link";
 import {
   ArrowRight,
   BadgeCheck,
-  Building2,
   CheckCircle2,
   GraduationCap,
   HandHeart,
@@ -70,27 +69,6 @@ const verificationSteps = [
   },
 ];
 
-const partners = [
-  {
-    icon: Landmark,
-    title: "Polytechnic & nursing institutes",
-    description:
-      "Formal partnerships let us verify enrolment and pay fees directly to institutional accounts.",
-  },
-  {
-    icon: Building2,
-    title: "Local NGOs & community groups",
-    description:
-      "Grassroots partners help us reach students in remote districts and follow up after enrolment.",
-  },
-  {
-    icon: HeartHandshake,
-    title: "Corporate & institutional supporters",
-    description:
-      "CSR partnerships and employee giving programmes fund cohorts of scholars and learning infrastructure.",
-  },
-];
-
 export default function AboutPage() {
   return (
     <>
@@ -137,7 +115,7 @@ export default function AboutPage() {
             <div className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-[11px] text-white/55">
               <span className="flex items-center gap-1.5">
                 <BadgeCheck className="size-3.5 text-emerald-300" />
-                Founded in 2016
+                Founded in 2024
               </span>
               <span className="flex items-center gap-1.5">
                 <Users className="size-3.5 text-emerald-300" />
@@ -219,50 +197,45 @@ export default function AboutPage() {
             </div>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            {[
-              {
-                icon: GraduationCap,
-                value: "18",
-                label: "Students shortlisted",
-                hint: "SSC and HSC dropouts selected for a diploma",
-              },
-              {
-                icon: Wallet,
-                value: "$17 / month",
-                label: "Full monthly support",
-                hint: "Or $9 and $13 partial support tiers",
-              },
-              {
-                icon: Users,
-                value: "$57 / year",
-                label: "Yearly support",
-                hint: "Covers two semesters of a diploma",
-              },
-              {
-                icon: Landmark,
-                value: "100%",
-                label: "Fees to institutes",
-                hint: "Paid against the student's polytechnic account",
-              },
-            ].map((stat) => (
+          <div className="grid gap-4">
+            <div className="relative overflow-hidden rounded-3xl border border-brand/20 bg-gradient-to-br from-white via-brand-soft to-brand-light/70 p-6 shadow-[0_20px_50px_-30px_rgba(16,42,67,0.45)] sm:p-8">
               <div
-                key={stat.label}
-                className="rounded-2xl border border-border bg-white p-5 shadow-sm"
-              >
-                <span className="inline-flex size-10 items-center justify-center rounded-xl bg-brand-light text-brand-dark">
-                  <stat.icon className="size-5" />
+                className="absolute -top-12 -right-10 size-40 rounded-full bg-white/60 blur-2xl"
+                aria-hidden="true"
+              />
+              <div className="relative">
+                <span className="inline-flex size-12 items-center justify-center rounded-2xl bg-brand text-white shadow-sm">
+                  <Wallet className="size-6" />
                 </span>
-                <p className="mt-3 text-2xl font-extrabold tracking-tight text-navy">
-                  {stat.value}
+                <p className="mt-5 text-[10.5px] font-bold uppercase tracking-[0.18em] text-brand-dark">
+                  Full monthly support
                 </p>
-                <p className="text-[12px] font-semibold text-ink">{stat.label}</p>
-                <p className="mt-1 text-[10.5px] leading-relaxed text-slate-muted">
-                  {stat.hint}
+                <p className="mt-2 text-[2.6rem] leading-none font-extrabold tracking-tight text-navy sm:text-5xl">
+                  $17
+                  <span className="ml-1.5 align-baseline text-base font-semibold text-slate-muted">
+                    / month
+                  </span>
                 </p>
+                <p className="mt-4 max-w-sm text-[13px] leading-relaxed text-slate-muted">
+                  One supporter can cover a student&apos;s full monthly education
+                  cost. Every payment is checked by our finance team and paid
+                  directly to the student&apos;s institute.
+                </p>
+                <div className="mt-5 flex flex-wrap gap-2">
+                  {["Verified student", "Paid to the institute", "Receipt recorded"].map(
+                    (item) => (
+                      <span
+                        key={item}
+                        className="rounded-full border border-brand/15 bg-white/80 px-3 py-1 text-[10.5px] font-medium text-brand-dark"
+                      >
+                        {item}
+                      </span>
+                    ),
+                  )}
+                </div>
               </div>
-            ))}
-            <p className="text-[10px] text-slate-muted sm:col-span-2">
+            </div>
+            <p className="text-[10px] text-slate-muted">
               Support amounts are set by CEBBD and shown on each student profile
               before you donate.
             </p>
@@ -411,42 +384,6 @@ export default function AboutPage() {
             >
               <Link href="/privacy-policy">Read our privacy policy</Link>
             </Button>
-          </div>
-        </div>
-      </section>
-
-      <section id="partnerships" className="section-pad bg-white">
-        <div className="container-page">
-          <SectionHeading
-            eyebrow="Partnerships"
-            title="We do this with partners, not alone"
-            description="Institutes, local organisations, and mission-aligned companies help us reach students and verify need. If your organisation shares this goal, we would like to hear from you."
-            action={
-              <Button asChild variant="outline">
-                <Link href="/contact">
-                  Partner with us
-                  <ArrowRight className="size-4" />
-                </Link>
-              </Button>
-            }
-          />
-          <div className="mt-10 grid gap-5 md:grid-cols-3">
-            {partners.map((partner) => (
-              <article
-                key={partner.title}
-                className="rounded-2xl border border-border bg-white p-6 shadow-sm"
-              >
-                <span className="inline-flex size-11 items-center justify-center rounded-xl bg-brand-light text-brand-dark">
-                  <partner.icon className="size-5" />
-                </span>
-                <h3 className="mt-4 text-[15px] font-bold text-navy">
-                  {partner.title}
-                </h3>
-                <p className="mt-2 text-[12.5px] leading-relaxed text-slate-muted">
-                  {partner.description}
-                </p>
-              </article>
-            ))}
           </div>
         </div>
       </section>
