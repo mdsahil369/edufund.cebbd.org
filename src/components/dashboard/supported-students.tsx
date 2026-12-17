@@ -15,10 +15,12 @@ import { PageHeader } from "@/components/shared/page-header";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Button } from "@/components/ui/button";
 import { useDemoData } from "@/lib/store/demo-store";
-import { formatMoney, formatDate } from "@/lib/utils";
+import { formatDate } from "@/lib/utils";
+import { useCurrency } from "@/lib/use-currency";
 
 export function SupportedStudents() {
   const { session, hydrated, donations, students, fundingFor } = useDemoData();
+  const { format } = useCurrency();
 
   if (!hydrated || !session) {
     return (
@@ -97,7 +99,7 @@ export function SupportedStudents() {
               supported
             </span>
             <span className="text-slate-muted">
-              {formatMoney(
+              {format(
                 supported.reduce((sum, item) => sum + item.total, 0),
               )}{" "}
               in verified donations
@@ -132,7 +134,7 @@ export function SupportedStudents() {
                     <div>
                       <p className="text-[10px] text-slate-muted">Your support</p>
                       <p className="text-[13px] font-bold text-brand-dark">
-                        {formatMoney(total)}
+                        {format(total)}
                       </p>
                     </div>
                     <div>
@@ -152,8 +154,8 @@ export function SupportedStudents() {
                     </div>
                     <FundingProgress percent={funding.percent} className="mt-1.5" />
                     <p className="mt-1 text-[10px] text-slate-muted">
-                      {formatMoney(funding.raised)} raised of{" "}
-                      {formatMoney(funding.required)}
+                      {format(funding.raised)} raised of{" "}
+                      {format(funding.required)}
                     </p>
                   </div>
 

@@ -25,9 +25,9 @@ import { useDemoData } from "@/lib/store/demo-store";
 import {
   donationStatusLabels,
   donationTypeLabels,
-  formatMoney,
   timeAgo,
 } from "@/lib/utils";
+import { useCurrency } from "@/lib/use-currency";
 
 export function AdminOverview() {
   const {
@@ -41,6 +41,7 @@ export function AdminOverview() {
     fundingFor,
     unreadAdminCount,
   } = useDemoData();
+  const { format: formatAmount } = useCurrency();
 
   if (!hydrated) {
     return (
@@ -160,7 +161,7 @@ export function AdminOverview() {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           label="Verified funds raised"
-          value={formatMoney(totalRaised)}
+          value={formatAmount(totalRaised)}
           icon={Wallet}
           hint={`${approved.length} approved donations`}
           tone="brand"
@@ -171,7 +172,7 @@ export function AdminOverview() {
           icon={Clock3}
           hint={
             pending.length > 0
-              ? `${formatMoney(pending.reduce((sum, donation) => sum + donation.amount, 0))} awaiting verification`
+              ? `${formatAmount(pending.reduce((sum, donation) => sum + donation.amount, 0))} awaiting verification`
               : "All submissions reviewed"
           }
         />
@@ -220,7 +221,7 @@ export function AdminOverview() {
           <div className="mt-5">
             <MethodDonut
               centerLabel="Verified"
-              centerValue={formatMoney(totalRaised)}
+              centerValue={formatAmount(totalRaised)}
               slices={[
                 {
                   label: "bKash",
@@ -292,7 +293,7 @@ export function AdminOverview() {
                   </div>
                   <div className="text-right">
                     <p className="text-[12.5px] font-bold text-ink">
-                      {formatMoney(donation.amount)}
+                      {formatAmount(donation.amount)}
                     </p>
                     <StatusPill
                       tone={donationStatusTone(donation.status)}
@@ -347,7 +348,7 @@ export function AdminOverview() {
                           {student?.fullName ?? "Student"}
                         </p>
                         <p className="text-[10px] text-slate-muted">
-                          {donation.receiptNumber} · {formatMoney(donation.amount)}
+                          {donation.receiptNumber} · {formatAmount(donation.amount)}
                         </p>
                       </div>
                       <Button asChild size="xs" variant="outline">
@@ -446,7 +447,7 @@ export function AdminOverview() {
               </div>
               <div className="mt-3 flex items-center justify-between text-[10.5px]">
                 <span className="text-slate-muted">
-                  {formatMoney(funding.raised)}
+                  {formatAmount(funding.raised)}
                 </span>
                 <span className="font-bold text-brand-dark">
                   {funding.percent}%
@@ -459,7 +460,7 @@ export function AdminOverview() {
                 />
               </div>
               <p className="mt-1.5 text-[9.5px] text-slate-muted">
-                of {formatMoney(funding.required)} · {funding.supporterCount}{" "}
+                of {formatAmount(funding.required)} · {funding.supporterCount}{" "}
                 supporters
               </p>
             </div>

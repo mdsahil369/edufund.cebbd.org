@@ -16,7 +16,7 @@ import {
   type HeroTestimonialImage,
 } from "@/components/home/hero-testimonial-carousel";
 import type { FundingSummary, PublicStudent } from "@/types";
-import { formatMoney } from "@/lib/currency";
+import { Money } from "@/lib/use-currency";
 
 interface HeroProps {
   testimonials: HeroTestimonialImage[];
@@ -176,10 +176,10 @@ function FeaturedStudentCard({
           <div className="mt-4">
             <div className="flex items-end justify-between gap-3 text-[11px]">
               <span className="font-bold text-white">
-                {formatMoney(funding.raised)}
+                <Money amount={funding.raised} />
               </span>
               <span className="text-right text-white/50">
-                of {formatMoney(funding.required)}
+                of <Money amount={funding.required} />
               </span>
             </div>
             <FundingProgress

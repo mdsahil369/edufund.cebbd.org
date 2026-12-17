@@ -42,9 +42,10 @@ import {
 import {
   campaignStatusLabels,
   donationTypeLabels,
-  formatMoney,
   formatDate,
 } from "@/lib/utils";
+import { MIN_ONE_TIME_BDT } from "@/lib/currency";
+import { Money } from "@/lib/use-currency";
 import { toPublicStudent } from "@/lib/students";
 
 // Student slugs live in Supabase and can change at any time, so these pages are
@@ -99,42 +100,69 @@ export default async function StudentProfilePage({
     .slice(0, 3)
     .map(toPublicStudent);
 
+  const monthlyOptions =
+    student.supportPlans.monthlyOptions.length > 0
+      ? student.supportPlans.monthlyOptions
+      : [student.supportPlans.monthly];
+  const semesterOptions =
+    student.supportPlans.semesterOptions.length > 0
+      ? student.supportPlans.semesterOptions
+      : [student.supportPlans.semester, student.supportPlans.semester * 2];
+
   const supportOptions = [
     {
       type: "one-time",
       icon: Heart,
       label: "One-time donation",
-      amount: `From ${formatMoney(Math.min(...student.supportPlans.oneTimeOptions))}`,
+      amount: (
+        <>
+          From <Money amount={MIN_ONE_TIME_BDT} />
+        </>
+      ),
       description: "Give any amount you choose",
       recommended: false,
       tiers: [] as number[],
+      tierLabels: [] as string[],
     },
     {
       type: "monthly",
       icon: CalendarClock,
       label: "Monthly sponsorship",
-      amount: `${formatMoney(student.supportPlans.monthly)} / month`,
+      amount: (
+        <>
+          <Money amount={student.supportPlans.monthly} /> / month
+        </>
+      ),
       description: "Full support — most popular",
       recommended: true,
-      tiers: student.supportPlans.monthlyOptions,
+      tiers: monthlyOptions,
+      tierLabels: monthlyOptions.map((_, index) =>
+        index === 0 ? "full" : "partial",
+      ),
     },
     {
-      type: "yearly",
+      type: "semester",
       icon: CalendarDays,
-      label: "Yearly sponsorship",
-      amount: `${formatMoney(student.supportPlans.yearly)} / year`,
-      description: "Cover a full academic year",
+      label: "Semester sponsorship",
+      amount: (
+        <>
+          <Money amount={student.supportPlans.semester} /> / semester
+        </>
+      ),
+      description: "1 semester or 2 semesters (one year)",
       recommended: false,
-      tiers: [] as number[],
+      tiers: semesterOptions,
+      tierLabels: ["1 semester", "2 semesters (1 year)"],
     },
     {
       type: "full-scholarship",
       icon: GraduationCap,
       label: "Full scholarship",
-      amount: formatMoney(student.supportPlans.fullScholarship),
+      amount: <Money amount={student.supportPlans.fullScholarship} />,
       description: "Meet the remaining campaign need",
       recommended: false,
       tiers: [] as number[],
+      tierLabels: [] as string[],
     },
   ];
 
@@ -234,7 +262,7 @@ export default async function StudentProfilePage({
                     Required funding
                   </p>
                   <p className="mt-1 text-lg font-bold text-navy">
-                    {formatMoney(funding.required)}
+                    <Money amount={funding.required} />
                   </p>
                 </div>
                 <div className="rounded-xl border border-brand/15 bg-brand-soft p-4">
@@ -242,7 +270,7 @@ export default async function StudentProfilePage({
                     Raised (approved only)
                   </p>
                   <p className="mt-1 text-lg font-bold text-brand-dark">
-                    {formatMoney(funding.raised)}
+                    <Money amount={funding.raised} />
                   </p>
                 </div>
                 <div className="rounded-xl border border-amber-200/70 bg-amber-50/60 p-4">
@@ -250,7 +278,7 @@ export default async function StudentProfilePage({
                     Still needed
                   </p>
                   <p className="mt-1 text-lg font-bold text-amber-800">
-                    {formatMoney(funding.remaining)}
+                    <Money amount={funding.remaining} />
                   </p>
                 </div>
               </div>
@@ -413,7 +441,7 @@ export default async function StudentProfilePage({
                 >
                   <span className="text-[13px] text-slate-muted">{row.label}</span>
                   <span className={`rounded-lg px-2.5 py-1 text-[13.5px] font-bold ${row.className}`}>
-                    {formatMoney(row.value)}
+                    <Money amount={row.value} />
                   </span>
                 </div>
               ))}
@@ -470,7 +498,7 @@ export default async function StudentProfilePage({
                       </p>
                     </div>
                     <span className="text-[13px] font-bold text-brand-dark">
-                      {formatMoney(supporter.amount)}
+                      <Money amount={supporter.amount} />
                     </span>
                   </li>
                 ))}
@@ -537,8 +565,9 @@ export default async function StudentProfilePage({
                               key={tier}
                               className="rounded-full border border-brand/20 bg-white px-2 py-1 text-[10.5px] font-semibold text-brand-dark"
                             >
-                              {formatMoney(tier)}
-                              {index === 0 ? " full" : " partial"}
+                              <Money amount={tier} />{" "}
+                              {option.tierLabels[index] ??
+                                (index === 0 ? "full" : "partial")}
                             </span>
                           ))}
                         </div>

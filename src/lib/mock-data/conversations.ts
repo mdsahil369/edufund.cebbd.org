@@ -160,7 +160,7 @@ export const messages: Message[] = [
     conversationId: "conv-03",
     authorRole: "admin",
     authorName: "CEBBD Support Team",
-    body: "Thank you for your interest. The full scholarship amount is set per student by our team, but it can be paid in yearly or monthly instalments. We will confirm the exact remaining balance with the university before any transfer.",
+    body: "Thank you for your interest. The full scholarship amount is set per student by our team, but it can be paid in semester or monthly instalments. We will confirm the exact remaining balance with the university before any transfer.",
     createdAt: "2026-10-24T12:10:00.000Z",
     readByDonor: false,
     readByAdmin: true,

@@ -41,9 +41,9 @@ import type { Donor } from "@/types";
 import {
   donationStatusLabels,
   donationTypeLabels,
-  formatMoney,
   formatDate,
 } from "@/lib/utils";
+import { useCurrency } from "@/lib/use-currency";
 
 export function AdminDonors() {
   const {
@@ -54,6 +54,7 @@ export function AdminDonors() {
     setDonorStatus,
     saveDonorAdminNotes,
   } = useDemoData();
+  const { format } = useCurrency();
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("all");
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -194,7 +195,7 @@ export function AdminDonors() {
         />
         <StatCard
           label="Verified giving"
-          value={formatMoney(totalVerified)}
+          value={format(totalVerified)}
           icon={UserRound}
           hint="Across all donor accounts"
         />
@@ -303,7 +304,7 @@ export function AdminDonors() {
                       )}
                     </div>
                     <p className="text-[12px] font-bold text-ink">
-                      {formatMoney(total)}
+                      {format(total)}
                     </p>
                     <StatusPill
                       tone={donor.showNamePublicly ? "brand" : "neutral"}
@@ -361,7 +362,7 @@ export function AdminDonors() {
                       {approvedCount} approved ·{" "}
                       {pendingCount > 0 ? `${pendingCount} pending` : "no pending"}
                     </span>
-                    <span className="font-bold text-ink">{formatMoney(total)}</span>
+                    <span className="font-bold text-ink">{format(total)}</span>
                   </div>
                   <Button
                     variant="outline"
@@ -426,7 +427,7 @@ export function AdminDonors() {
                 <div className="rounded-lg border border-border p-2.5 text-center">
                   <p className="text-[9.5px] text-slate-muted">Verified</p>
                   <p className="text-[13px] font-bold text-brand-dark">
-                    {formatMoney(selectedStats.total)}
+                    {format(selectedStats.total)}
                   </p>
                 </div>
                 <div className="rounded-lg border border-border p-2.5 text-center">
@@ -543,7 +544,7 @@ export function AdminDonors() {
                             </p>
                           </div>
                           <p className="text-[11.5px] font-bold text-ink">
-                            {formatMoney(donation.amount)}
+                            {format(donation.amount)}
                           </p>
                           <StatusPill
                             tone={donationStatusTone(donation.status)}

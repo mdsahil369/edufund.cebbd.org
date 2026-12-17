@@ -27,7 +27,14 @@ const loginSchema = z.object({
 
 type LoginValues = z.infer<typeof loginSchema>;
 
-export function LoginForm() {
+interface LoginFormProps {
+  /** True when the user was sent here because the old session ended. */
+  expired?: boolean;
+  /** Internal page to open after a successful sign-in. */
+  next?: string;
+}
+
+export function LoginForm({ expired = false, next }: LoginFormProps) {
   const router = useRouter();
   const { login } = useDemoData();
   const [formError, setFormError] = useState<string | null>(null);
@@ -54,7 +61,10 @@ export function LoginForm() {
         ? "Signed in to the admin dashboard."
         : "Welcome back to EduFund CEBBD.",
     );
-    router.push(result.role === "admin" ? "/admin" : "/dashboard");
+    router.push(
+      next ?? (result.role === "admin" ? "/admin" : "/dashboard"),
+    );
+    router.refresh();
   });
 
   return (
@@ -72,6 +82,19 @@ export function LoginForm() {
           the CEBBD team.
         </p>
       </div>
+
+      {expired && (
+        <div
+          role="status"
+          className="mb-4 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-[12px] leading-relaxed text-amber-800"
+        >
+          <AlertCircle className="mt-0.5 size-4 shrink-0" />
+          <span>
+            <strong className="font-semibold">Your session expired.</strong>{" "}
+            Sign in again to continue. Your data is safe.
+          </span>
+        </div>
+      )}
 
       <form onSubmit={onSubmit} className="space-y-4" noValidate>
         {formError && (

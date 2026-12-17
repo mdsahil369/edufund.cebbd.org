@@ -3,14 +3,22 @@ import type { User } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
 import { getSupabaseEnv, hasSupabaseEnv } from "@/lib/supabase/env";
 
-function withRefreshedCookies(
+/** Keep the auth cookies for 30 days so a sign-in survives browser restarts. */
+const SESSION_COOKIE_MAX_AGE = 60 * 60 * 24 * 30;
+
+function redirectWithCookies(
   request: NextRequest,
   response: NextResponse,
   pathname: string,
+  params: Record<string, string | undefined> = {},
 ) {
   const url = request.nextUrl.clone();
   url.pathname = pathname;
   url.search = "";
+
+  Object.entries(params).forEach(([key, value]) => {
+    if (value) url.searchParams.set(key, value);
+  });
 
   const redirectResponse = NextResponse.redirect(url);
   response.cookies.getAll().forEach((cookie) => {
@@ -18,6 +26,13 @@ function withRefreshedCookies(
   });
 
   return redirectResponse;
+}
+
+/** A stale session keeps its cookie. Use it to show "session expired". */
+function hasAuthCookie(request: NextRequest) {
+  return request.cookies
+    .getAll()
+    .some((cookie) => cookie.name.includes("-auth-token"));
 }
 
 export async function proxy(request: NextRequest) {
@@ -44,6 +59,11 @@ export async function proxy(request: NextRequest) {
   }
 
   const supabase = createServerClient(env.url, env.publishableKey, {
+    cookieOptions: {
+      path: "/",
+      sameSite: "lax",
+      maxAge: SESSION_COOKIE_MAX_AGE,
+    },
     cookies: {
       getAll() {
         return request.cookies.getAll();
@@ -56,7 +76,10 @@ export async function proxy(request: NextRequest) {
         response = NextResponse.next({ request });
 
         cookiesToSet.forEach(({ name, value, options }) => {
-          response.cookies.set(name, value, options);
+          response.cookies.set(name, value, {
+            ...options,
+            maxAge: SESSION_COOKIE_MAX_AGE,
+          });
         });
 
         Object.entries(headers).forEach(([key, value]) => {
@@ -66,7 +89,8 @@ export async function proxy(request: NextRequest) {
     },
   });
 
-  // Refresh an expiring session before the response is committed.
+  // Refresh an expiring session before the response is committed. This runs
+  // on every page view so the refresh token stays fresh during long sessions.
   let user: User | null = null;
   try {
     const {
@@ -83,16 +107,23 @@ export async function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
   const isProtected =
     pathname.startsWith("/dashboard") || pathname.startsWith("/admin");
+  // /reset-password must stay reachable while the recovery link session is
+  // active, so it is not treated as a guest-only page.
   const isAuthEntry = pathname === "/login" || pathname === "/register";
 
   if (!user && isProtected) {
-    return withRefreshedCookies(request, response, "/login");
+    const next =
+      pathname === "/" ? undefined : `${pathname}${request.nextUrl.search}`;
+    return redirectWithCookies(request, response, "/login", {
+      reason: hasAuthCookie(request) ? "expired" : undefined,
+      next,
+    });
   }
 
   if (user && isAuthEntry) {
     const role =
       user.app_metadata?.role === "admin" ? "/admin" : "/dashboard";
-    return withRefreshedCookies(request, response, role);
+    return redirectWithCookies(request, response, role);
   }
 
   return response;
@@ -100,11 +131,8 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/dashboard/:path*",
-    "/admin/:path*",
-    "/login",
-    "/register",
-    "/forgot-password",
-    "/reset-password",
+    // Run on every page and route handler so the session is refreshed on each
+    // visit, not only on dashboard and admin pages.
+    "/((?!_next/|favicon.ico|robots.txt|sitemap.xml|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|css|js|txt|xml|woff2?)$).*)",
   ],
 };

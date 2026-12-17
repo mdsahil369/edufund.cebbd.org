@@ -21,7 +21,8 @@ import { Input } from "@/components/ui/input";
 import { useDemoData } from "@/lib/store/demo-store";
 import type { Student } from "@/types";
 import { getCategoryName } from "@/lib/mock-data/categories";
-import { cn, formatMoney } from "@/lib/utils";
+import { cn } from "@/lib/utils";
+import { useCurrency } from "@/lib/use-currency";
 
 export function AdminSupportPlans() {
   const { hydrated, students } = useDemoData();
@@ -158,11 +159,9 @@ export function AdminSupportPlans() {
 
 function SupportPlanForm({ student }: { student: Student }) {
   const { updateSupportPlans, fundingFor } = useDemoData();
-  const [oneTime, setOneTime] = useState(
-    student.supportPlans.oneTimeOptions.join(", "),
-  );
+  const { format } = useCurrency();
   const [monthly, setMonthly] = useState(String(student.supportPlans.monthly));
-  const [yearly, setYearly] = useState(String(student.supportPlans.yearly));
+  const [semester, setSemester] = useState(String(student.supportPlans.semester));
   const [fullScholarship, setFullScholarship] = useState(
     String(student.supportPlans.fullScholarship),
   );
@@ -170,51 +169,44 @@ function SupportPlanForm({ student }: { student: Student }) {
   const funding = fundingFor(student.id);
 
   const reset = () => {
-    setOneTime(student.supportPlans.oneTimeOptions.join(", "));
     setMonthly(String(student.supportPlans.monthly));
-    setYearly(String(student.supportPlans.yearly));
+    setSemester(String(student.supportPlans.semester));
     setFullScholarship(String(student.supportPlans.fullScholarship));
   };
 
   const save = async () => {
-    const oneTimeOptions = oneTime
-      .split(",")
-      .map((item) => Number(item.trim()))
-      .filter((amount) => Number.isFinite(amount) && amount >= 100);
-    if (oneTimeOptions.length === 0) {
-      toast.error("Add at least one one-time amount of ৳100 or more.");
-      return;
-    }
     const monthlyAmount = Number(monthly);
-    const yearlyAmount = Number(yearly);
+    const semesterAmount = Number(semester);
     const scholarshipAmount = Number(fullScholarship);
     if (
       !Number.isFinite(monthlyAmount) ||
       monthlyAmount < 100 ||
-      !Number.isFinite(yearlyAmount) ||
-      yearlyAmount < 100 ||
+      !Number.isFinite(semesterAmount) ||
+      semesterAmount < 100 ||
       !Number.isFinite(scholarshipAmount) ||
       scholarshipAmount < 100
     ) {
-      toast.error("Monthly, yearly, and full scholarship amounts must be ৳100 or more.");
+      toast.error(
+        "Monthly, semester, and full scholarship amounts must be ৳100 or more.",
+      );
       return;
     }
     const result = await updateSupportPlans(student.id, {
-      oneTimeOptions,
+      oneTimeOptions: student.supportPlans.oneTimeOptions,
       monthly: monthlyAmount,
       monthlyOptions: [
         monthlyAmount,
-        Math.round(monthlyAmount * 0.76),
-        Math.round(monthlyAmount * 0.52),
+        Math.round((monthlyAmount * 1600) / 2100),
+        Math.round((monthlyAmount * 1100) / 2100),
       ],
-      yearly: yearlyAmount,
+      semester: semesterAmount,
+      semesterOptions: [semesterAmount, semesterAmount * 2],
       fullScholarship: scholarshipAmount,
     });
     if (!result.ok) {
       toast.error(result.error);
       return;
     }
-    setOneTime(oneTimeOptions.join(", "));
     toast.success("Support plans updated.");
   };
 
@@ -252,8 +244,7 @@ function SupportPlanForm({ student }: { student: Student }) {
         <div className="mt-4 flex flex-wrap items-center gap-4 rounded-lg bg-surface px-3 py-2.5 text-[10.5px] text-slate-muted">
           <span className="flex items-center gap-1.5">
             <Wallet className="size-3.5 text-brand" />
-            {formatMoney(funding.raised)} raised of{" "}
-            {formatMoney(funding.required)}
+            {format(funding.raised)} raised of {format(funding.required)}
           </span>
           <span>{funding.percent}% funded</span>
           <span>{funding.supporterCount} supporters</span>
@@ -267,33 +258,17 @@ function SupportPlanForm({ student }: { student: Student }) {
         <div className="border-b border-border px-5 py-4">
           <h2 className="text-[14px] font-bold text-navy">Donation amounts</h2>
           <p className="mt-0.5 text-[10.5px] text-slate-muted">
-            These values appear in step 1 and step 2 of the donation flow.
+            Amounts are saved in BDT. One-time donations use a custom amount
+            (minimum about $8 / ৳1,000).
           </p>
         </div>
         <div className="grid gap-4 p-5 sm:grid-cols-2">
-          <div className="sm:col-span-2">
-            <label
-              htmlFor="oneTimeOptions"
-              className="mb-1 block text-[11.5px] font-semibold text-ink"
-            >
-              One-time preset amounts (৳)
-            </label>
-            <Input
-              id="oneTimeOptions"
-              value={oneTime}
-              onChange={(event) => setOneTime(event.target.value)}
-              placeholder="1000, 2500, 5000, 10000"
-            />
-            <p className="mt-1 text-[10px] text-slate-muted">
-              Comma-separated. Donors can still enter a custom one-time amount.
-            </p>
-          </div>
           <div>
             <label
               htmlFor="monthly"
               className="mb-1 block text-[11.5px] font-semibold text-ink"
             >
-              Monthly sponsorship (৳)
+              Monthly full support (৳)
             </label>
             <Input
               id="monthly"
@@ -301,20 +276,28 @@ function SupportPlanForm({ student }: { student: Student }) {
               value={monthly}
               onChange={(event) => setMonthly(event.target.value)}
             />
+            <p className="mt-1 text-[10px] text-slate-muted">
+              The two partial tiers are set as $13 and $9 equivalents
+              (1,600 and 1,100 at 2,100).
+            </p>
           </div>
           <div>
             <label
-              htmlFor="yearly"
+              htmlFor="semester"
               className="mb-1 block text-[11.5px] font-semibold text-ink"
             >
-              Yearly sponsorship (৳)
+              1 semester (৳)
             </label>
             <Input
-              id="yearly"
+              id="semester"
               type="number"
-              value={yearly}
-              onChange={(event) => setYearly(event.target.value)}
+              value={semester}
+              onChange={(event) => setSemester(event.target.value)}
             />
+            <p className="mt-1 text-[10px] text-slate-muted">
+              2 semesters (one year) is shown as double this amount. Default:
+              ৳7,000 and ৳14,000.
+            </p>
           </div>
           <div>
             <label
@@ -329,6 +312,9 @@ function SupportPlanForm({ student }: { student: Student }) {
               value={fullScholarship}
               onChange={(event) => setFullScholarship(event.target.value)}
             />
+            <p className="mt-1 text-[10px] text-slate-muted">
+              Full diploma cost: ৳56,000 for 8 semesters.
+            </p>
           </div>
           <div className="rounded-lg border border-brand/15 bg-brand-soft p-3 text-[10.5px] leading-relaxed text-slate-muted">
             <CheckCircle2 className="mr-1 inline size-3.5 text-brand" />

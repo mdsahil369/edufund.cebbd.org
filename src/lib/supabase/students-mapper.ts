@@ -33,7 +33,8 @@ export interface StudentRow {
   support_one_time: number[] | null;
   support_monthly: number | string;
   support_monthly_options?: number[] | null;
-  support_yearly: number | string;
+  support_semester: number | string;
+  support_semester_options?: number[] | null;
   support_full_scholarship: number | string;
   private_mobile?: string | null;
   private_father_name?: string | null;
@@ -69,6 +70,10 @@ function toVisibility(value: string): StudentVisibility {
 }
 
 export function toStudent(row: StudentRow): Student {
+  const semester = toNumber(row.support_semester, 7000) || 7000;
+  const semesterOptions = (row.support_semester_options ?? [])
+    .map((amount) => toNumber(amount))
+    .filter((amount) => amount > 0);
   return {
     id: row.id,
     slug: row.slug,
@@ -108,8 +113,12 @@ export function toStudent(row: StudentRow): Student {
       monthlyOptions: (row.support_monthly_options ?? []).map((amount) =>
         toNumber(amount),
       ),
-      yearly: toNumber(row.support_yearly),
-      fullScholarship: toNumber(row.support_full_scholarship),
+      semester,
+      semesterOptions:
+        semesterOptions.length > 0
+          ? semesterOptions
+          : [semester, semester * 2],
+      fullScholarship: toNumber(row.support_full_scholarship, 56000) || 56000,
     },
     privateInfo: {
       mobile: row.private_mobile ?? "",
@@ -157,7 +166,14 @@ export function toStudentRow(student: Student) {
     support_one_time: student.supportPlans.oneTimeOptions,
     support_monthly: student.supportPlans.monthly,
     support_monthly_options: student.supportPlans.monthlyOptions,
-    support_yearly: student.supportPlans.yearly,
+    support_semester: student.supportPlans.semester,
+    support_semester_options:
+      student.supportPlans.semesterOptions.length > 0
+        ? student.supportPlans.semesterOptions
+        : [
+            student.supportPlans.semester,
+            student.supportPlans.semester * 2,
+          ],
     support_full_scholarship: student.supportPlans.fullScholarship,
     private_mobile: student.privateInfo.mobile,
     private_father_name: student.privateInfo.fatherName,

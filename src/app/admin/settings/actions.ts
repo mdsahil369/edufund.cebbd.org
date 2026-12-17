@@ -150,6 +150,10 @@ function normaliseSite(input: SiteSettings): SiteSettings {
       youtube: cleanText(input?.socials?.youtube, 200),
     },
     donationNote: cleanText(input?.donationNote, 300),
+    usdToBdt:
+      Number.isFinite(Number(input?.usdToBdt)) && Number(input?.usdToBdt) > 0
+        ? Math.round(Number(input.usdToBdt) * 100) / 100
+        : 123,
   };
 }
 

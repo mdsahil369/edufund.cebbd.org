@@ -1,6 +1,9 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
+import { getFundingCapacity } from "@/lib/supabase/donation-cap";
+import { formatUsd } from "@/lib/currency";
+import { getSiteSettings } from "@/lib/services/settings";
 import {
   toDonation,
   toDonor,
@@ -16,6 +19,8 @@ export type AdminDonationResult =
   | { ok: false; error: string };
 
 const UNAUTHORISED = "Only administrators can manage donors and donations.";
+const CAP_ERROR =
+  "This donation is more than the student still needs. Lower the amount first.";
 
 async function requireAdmin() {
   const supabase = await createClient();
@@ -102,7 +107,7 @@ export async function setDonorStatusAction(
 const donationTypes: DonationType[] = [
   "one-time",
   "monthly",
-  "yearly",
+  "semester",
   "full-scholarship",
 ];
 const donationMethods: PaymentMethodId[] = [
@@ -166,6 +171,32 @@ export async function createManualDonationAction(input: {
   const senderReference =
     input.senderReference?.trim() || "Manual entry by CEBBD admin";
 
+  // Keep every campaign within its funding target (pending rows count too).
+  const capacity = await getFundingCapacity(supabase, input.studentId);
+  if (!capacity) {
+    return { ok: false, error: "This student could not be found." };
+  }
+  if (capacity.required > 0) {
+    const room = Math.max(
+      0,
+      capacity.required - capacity.approved - capacity.pending,
+    );
+    if (room <= 0) {
+      return {
+        ok: false,
+        error:
+          "This student is already fully funded (approved + pending donations cover the target).",
+      };
+    }
+    if (amount > room) {
+      const { usdToBdt } = await getSiteSettings();
+      return {
+        ok: false,
+        error: `This student still needs only ${formatUsd(room, usdToBdt)}. Enter that amount or less.`,
+      };
+    }
+  }
+
   const { data, error: insertError } = await supabase
     .from("donations")
     .insert({
@@ -194,6 +225,9 @@ export async function createManualDonationAction(input: {
     );
     if (insertError?.message.toLowerCase().includes("donations_transaction_id_key")) {
       return { ok: false, error: "This transaction ID has already been used." };
+    }
+    if (insertError?.message.toLowerCase().includes("donation_cap_exceeded")) {
+      return { ok: false, error: CAP_ERROR };
     }
     return { ok: false, error: "Could not add this donation. Please try again." };
   }
@@ -255,6 +289,34 @@ export async function reviewDonationAction(
     return { ok: false, error: "Keep the review note under 1000 characters." };
   }
 
+  // Approving must not push the student past the funding target.
+  if (decision === "approved") {
+    const { data: existing } = await supabase
+      .from("donations")
+      .select("student_id, status")
+      .eq("id", donationId)
+      .maybeSingle();
+
+    if (!existing) {
+      return { ok: false, error: "This donation could not be found." };
+    }
+
+    const row = existing as { student_id: string; status: string };
+    if (row.status !== "approved") {
+      const capacity = await getFundingCapacity(supabase, row.student_id);
+      if (capacity && capacity.required > 0) {
+        const committed = capacity.approved + capacity.pending;
+        if (committed > capacity.required + 0.01) {
+          const { usdToBdt } = await getSiteSettings();
+          return {
+            ok: false,
+            error: `Approving would push this student past the funding target (${formatUsd(capacity.required, usdToBdt)}). Reject another pending donation first, or raise the student's required amount.`,
+          };
+        }
+      }
+    }
+  }
+
   const { data, error: updateError } = await supabase
     .from("donations")
     .update({
@@ -272,6 +334,9 @@ export async function reviewDonationAction(
       "[admin/donations] Review failed:",
       updateError?.message ?? "No row returned",
     );
+    if (updateError?.message.toLowerCase().includes("donation_cap_exceeded")) {
+      return { ok: false, error: CAP_ERROR };
+    }
     return { ok: false, error: "Could not save this review. Please try again." };
   }
 

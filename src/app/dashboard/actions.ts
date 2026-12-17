@@ -2,6 +2,9 @@
 
 import type { User } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
+import { getFundingCapacity } from "@/lib/supabase/donation-cap";
+import { formatUsd } from "@/lib/currency";
+import { getSiteSettings } from "@/lib/services/settings";
 import {
   toDonation,
   toDonor,
@@ -45,6 +48,9 @@ function describeError(message: string): string {
   }
   if (normalized.includes("donations_student_id_fkey")) {
     return "This student could not be found.";
+  }
+  if (normalized.includes("donation_cap_exceeded")) {
+    return "This donation is more than the student still needs. Enter a lower amount.";
   }
   if (normalized.includes("does not exist") || normalized.includes("schema cache")) {
     return "The donor database is not set up yet. Run supabase/donors-schema.sql in Supabase.";
@@ -240,7 +246,7 @@ export async function setDonorPrivacyAction(
   return { ok: true };
 }
 
-const donationTypes = ["one-time", "monthly", "yearly", "full-scholarship"];
+const donationTypes = ["one-time", "monthly", "semester", "full-scholarship"];
 const paymentMethods = ["bank-transfer", "bkash", "nagad", "card"];
 
 export async function submitDonationAction(
@@ -271,7 +277,7 @@ export async function submitDonationAction(
 
   const amount = Number(input.amount);
   if (!Number.isFinite(amount) || amount < 100) {
-    return { ok: false, error: "The minimum donation is ৳100." };
+    return { ok: false, error: "Enter a valid donation amount." };
   }
 
   const transactionId = input.transactionId.trim();
@@ -312,6 +318,29 @@ export async function submitDonationAction(
   const message = input.message?.trim();
   if (message && message.length > 500) {
     return { ok: false, error: "Please keep your message under 500 characters." };
+  }
+
+  // Never accept more than the student still needs. Pending donations count
+  // too, so two people cannot fill the same gap at the same time.
+  const capacity = await getFundingCapacity(supabase, input.studentId);
+  if (!capacity) {
+    return { ok: false, error: "This student could not be found." };
+  }
+  if (capacity.required > 0) {
+    if (capacity.remaining <= 0) {
+      return {
+        ok: false,
+        error:
+          "This student's campaign is already fully funded. Thank you for your kindness!",
+      };
+    }
+    if (amount > capacity.remaining) {
+      const { usdToBdt } = await getSiteSettings();
+      return {
+        ok: false,
+        error: `This student still needs only ${formatUsd(capacity.remaining, usdToBdt)}. Please donate that amount or less.`,
+      };
+    }
   }
 
   const { data, error } = await supabase

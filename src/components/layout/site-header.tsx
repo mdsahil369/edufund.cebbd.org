@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
+  ArrowLeftRight,
   ArrowRight,
   ChevronDown,
   Heart,
@@ -48,8 +49,15 @@ const navItems = [
 export function SiteHeader() {
   const pathname = usePathname();
   const router = useRouter();
-  const { session, hydrated, logout, siteSettings, unreadDonorCount } =
-    useDemoData();
+  const {
+    session,
+    hydrated,
+    logout,
+    siteSettings,
+    unreadDonorCount,
+    currency,
+    setCurrency,
+  } = useDemoData();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -93,6 +101,16 @@ export function SiteHeader() {
             <span className="min-w-0 truncate">{siteSettings.announcement}</span>
             <ArrowRight className="size-3 shrink-0 transition-transform group-hover:translate-x-0.5" />
           </Link>
+          <button
+            type="button"
+            onClick={() => setCurrency(currency === "USD" ? "BDT" : "USD")}
+            className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/20 px-2 py-0.5 text-[10px] font-bold text-white/90 transition-colors hover:bg-white/10"
+            title="Switch currency"
+            aria-label={`Switch currency. Current currency: ${currency}`}
+          >
+            {currency === "USD" ? "$ USD" : "৳ BDT"}
+            <ArrowLeftRight className="size-2.5" aria-hidden="true" />
+          </button>
         </div>
       </div>
 

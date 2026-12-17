@@ -16,7 +16,7 @@ import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { useDemoData } from "@/lib/store/demo-store";
-import { formatMoney } from "@/lib/utils";
+import { useCurrency } from "@/lib/use-currency";
 
 export function DonorPrivacy() {
   const {
@@ -28,6 +28,7 @@ export function DonorPrivacy() {
     students,
     setShowNamePublicly,
   } = useDemoData();
+  const { format } = useCurrency();
   const [savingPrivacy, setSavingPrivacy] = useState(false);
 
   if (!hydrated || !accountReady || !session) {
@@ -134,7 +135,7 @@ export function DonorPrivacy() {
                     {publicName}
                   </p>
                   <p className="text-[10.5px] text-slate-muted">
-                    donated {formatMoney(previewAmount)} to{" "}
+                    donated {format(previewAmount)} to{" "}
                     {previewStudent?.fullName ?? "a student"}
                   </p>
                 </div>

@@ -13,6 +13,11 @@ export async function createClient() {
   const { url, publishableKey } = getSupabaseEnv();
 
   return createServerClient(url, publishableKey, {
+    cookieOptions: {
+      path: "/",
+      sameSite: "lax",
+      maxAge: 60 * 60 * 24 * 30,
+    },
     cookies: {
       getAll() {
         return cookieStore.getAll();

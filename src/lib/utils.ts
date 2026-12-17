@@ -138,7 +138,7 @@ export function avatarPalette(seed: string) {
 export const donationTypeLabels: Record<DonationType, string> = {
   "one-time": "One-time donation",
   monthly: "Monthly sponsorship",
-  yearly: "Yearly sponsorship",
+  semester: "Semester sponsorship",
   "full-scholarship": "Full scholarship",
 };
 

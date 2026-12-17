@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   AlertTriangle,
+  Coins,
   Globe2,
   Megaphone,
   RotateCcw,
@@ -57,6 +58,10 @@ function SiteSettingsForm() {
       !form.contactPhone.trim()
     ) {
       toast.error("Site name, organization, and contact details are required.");
+      return;
+    }
+    if (!Number.isFinite(Number(form.usdToBdt)) || Number(form.usdToBdt) <= 0) {
+      toast.error("Enter a dollar rate greater than zero (for example 123).");
       return;
     }
     setSaving(true);
@@ -142,6 +147,40 @@ function SiteSettingsForm() {
                   value={form.description}
                   onChange={(event) => setField("description", event.target.value)}
                 />
+              </div>
+            </div>
+          </section>
+
+          <section className="rounded-2xl border border-border bg-white shadow-sm">
+            <div className="flex items-center gap-2 border-b border-border px-5 py-4">
+              <Coins className="size-4 text-brand" />
+              <div>
+                <h2 className="text-[14px] font-bold text-navy">Currency</h2>
+                <p className="text-[10.5px] text-slate-muted">
+                  Dollar to Taka conversion rate used across the whole site.
+                </p>
+              </div>
+            </div>
+            <div className="grid gap-4 p-5 sm:grid-cols-2">
+              <div>
+                <label htmlFor="usdToBdt" className="mb-1 block text-[11.5px] font-semibold text-ink">
+                  Dollar rate (1 USD = ? BDT)
+                </label>
+                <Input
+                  id="usdToBdt"
+                  type="number"
+                  min={1}
+                  step={0.01}
+                  value={form.usdToBdt}
+                  onChange={(event) =>
+                    setField("usdToBdt", Number(event.target.value))
+                  }
+                />
+              </div>
+              <div className="rounded-lg border border-brand/15 bg-brand-soft p-3 text-[10.5px] leading-relaxed text-slate-muted">
+                Amounts are stored in BDT. Visitors see USD by default and can
+                switch to BDT from the header. The rate is saved in the database
+                and applies to every page.
               </div>
             </div>
           </section>

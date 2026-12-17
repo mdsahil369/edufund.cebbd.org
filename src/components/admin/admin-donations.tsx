@@ -41,11 +41,11 @@ import {
   cn,
   donationStatusLabels,
   donationTypeLabels,
-  formatMoney,
   formatDate,
   formatDateTime,
   paymentMethodLabels,
 } from "@/lib/utils";
+import { useCurrency } from "@/lib/use-currency";
 
 const statusFilters: { value: DonationStatus | "all"; label: string }[] = [
   { value: "all", label: "All" },
@@ -63,6 +63,7 @@ export function AdminDonations() {
     approveDonation,
     rejectDonation,
   } = useDemoData();
+  const { format } = useCurrency();
 
   const [status, setStatus] = useState<DonationStatus | "all">("pending");
   const [method, setMethod] = useState<PaymentMethodId | "all">("all");
@@ -153,7 +154,7 @@ export function AdminDonations() {
     }
 
     toast.success(
-      `${formatMoney(selected.amount)} approved and added to the campaign total.`,
+      `${format(selected.amount)} approved and added to the campaign total.`,
     );
     setSelected(null);
   };
@@ -199,11 +200,11 @@ export function AdminDonations() {
           label="Pending review"
           value={String(counts.pending)}
           icon={Clock3}
-          hint={`${formatMoney(pendingAmount)} awaiting verification`}
+          hint={`${format(pendingAmount)} awaiting verification`}
         />
         <StatCard
           label="Verified total"
-          value={formatMoney(approvedAmount)}
+          value={format(approvedAmount)}
           icon={CheckCircle2}
           hint={`${counts.approved} approved donations`}
           tone="brand"
@@ -358,7 +359,7 @@ export function AdminDonations() {
                       </div>
                       <div>
                         <p className="text-[12px] font-bold text-ink">
-                          {formatMoney(donation.amount)}
+                          {format(donation.amount)}
                         </p>
                         <p className="text-[9.5px] text-slate-muted">
                           {donationTypeLabels[donation.type]}
@@ -426,7 +427,7 @@ export function AdminDonations() {
                         {formatDate(donation.submittedAt)}
                       </p>
                       <p className="text-[13px] font-bold text-ink">
-                        {formatMoney(donation.amount)}
+                        {format(donation.amount)}
                       </p>
                     </div>
                     <Button
@@ -471,7 +472,7 @@ export function AdminDonations() {
                   <div className="rounded-xl border border-border bg-surface p-3">
                     <p className="text-[10px] text-slate-muted">Amount</p>
                     <p className="mt-0.5 text-xl font-extrabold text-navy">
-                      {formatMoney(selected.amount)}
+                      {format(selected.amount)}
                     </p>
                     <p className="text-[10px] text-slate-muted">
                       {donationTypeLabels[selected.type]}

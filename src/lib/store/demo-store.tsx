@@ -47,6 +47,7 @@ import {
   type SettingsActionResult,
 } from "@/app/admin/settings/actions";
 import { generateId } from "@/lib/utils";
+import type { CurrencyCode } from "@/lib/currency";
 import { createClient } from "@/lib/supabase/client";
 import {
   loadDonorAccountAction,
@@ -81,6 +82,7 @@ import {
  * to keep the message system static for now).
  */
 const STORAGE_KEY = "edufund-demo-v3";
+const CURRENCY_KEY = "edufund-currency";
 // Bumping the payload version is not required to read old data: stored settings
 // are merged onto the current defaults below.
 const STORAGE_VERSION = 4;
@@ -135,6 +137,7 @@ function authErrorMessage(message: string): string {
 
 interface DemoDataState {
   session: Session | null;
+  currency: CurrencyCode;
   students: Student[];
   categories: EducationCategory[];
   donors: Donor[];
@@ -149,6 +152,7 @@ interface DemoDataState {
 function createInitialState(): DemoDataState {
   return {
     session: null,
+    currency: "USD",
     // Students, donors and donations are loaded from Supabase once signed in.
     students: [],
     categories: [],
@@ -250,6 +254,7 @@ interface DemoContextValue extends DemoDataState {
   ) => Promise<SettingsActionResult>;
   resetDemoData: () => void;
   fundingFor: (studentId: string) => FundingSummary;
+  setCurrency: (currency: CurrencyCode) => void;
 }
 
 const DemoContext = createContext<DemoContextValue | null>(null);
@@ -329,6 +334,28 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     };
 
     setState((previous) => ({ ...previous, session }));
+  }, []);
+
+  // Restore the visitor's currency choice (USD by default) after mount.
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(CURRENCY_KEY);
+      if (saved === "USD" || saved === "BDT") {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setState((previous) => ({ ...previous, currency: saved }));
+      }
+    } catch {
+      // Storage may be unavailable; USD stays selected.
+    }
+  }, []);
+
+  const setCurrency = useCallback((currency: CurrencyCode) => {
+    setState((previous) => ({ ...previous, currency }));
+    try {
+      window.localStorage.setItem(CURRENCY_KEY, currency);
+    } catch {
+      // Storage may be unavailable; the choice still applies for this visit.
+    }
   }, []);
 
   // Restore local sample data (messages + settings only) after mount.
@@ -1142,6 +1169,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
       updateSiteSettings,
       resetDemoData,
       fundingFor,
+      setCurrency,
     }),
     [
       state,
@@ -1174,6 +1202,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
       updateSiteSettings,
       resetDemoData,
       fundingFor,
+      setCurrency,
     ],
   );
 

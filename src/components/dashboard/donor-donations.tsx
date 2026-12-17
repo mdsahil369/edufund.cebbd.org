@@ -31,11 +31,11 @@ import {
   cn,
   donationStatusLabels,
   donationTypeLabels,
-  formatMoney,
   formatDate,
   formatDateTime,
   paymentMethodLabels,
 } from "@/lib/utils";
+import { useCurrency } from "@/lib/use-currency";
 
 type StatusFilter = DonationStatus | "all";
 
@@ -48,6 +48,7 @@ const filters: { value: StatusFilter; label: string }[] = [
 
 export function DonorDonations() {
   const { session, hydrated, donations, students } = useDemoData();
+  const { format } = useCurrency();
   const [status, setStatus] = useState<StatusFilter>("all");
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<Donation | null>(null);
@@ -128,7 +129,7 @@ export function DonorDonations() {
       <div className="grid gap-4 sm:grid-cols-3">
         <StatCard
           label="Verified total"
-          value={formatMoney(approvedTotal)}
+          value={format(approvedTotal)}
           icon={CheckCircle2}
           hint={`${counts.approved} approved donations`}
           tone="brand"
@@ -269,7 +270,7 @@ export function DonorDonations() {
                           {donationTypeLabels[donation.type]}
                         </span>
                         <span className="text-[12.5px] font-bold text-ink">
-                          {formatMoney(donation.amount)}
+                          {format(donation.amount)}
                         </span>
                         <span className="text-[11.5px] text-slate-muted">
                           {donation.status === "approved"
@@ -326,7 +327,7 @@ export function DonorDonations() {
                           {paymentMethodLabels[donation.method]}
                         </span>
                         <span className="font-bold text-ink">
-                          {formatMoney(donation.amount)}
+                          {format(donation.amount)}
                         </span>
                       </div>
                     </button>
@@ -357,7 +358,7 @@ export function DonorDonations() {
                   <div>
                     <p className="text-[11px] text-slate-muted">Amount</p>
                     <p className="text-xl font-extrabold text-navy">
-                      {formatMoney(selected.amount)}
+                      {format(selected.amount)}
                     </p>
                   </div>
                   <StatusPill tone={donationStatusTone(selected.status)}>

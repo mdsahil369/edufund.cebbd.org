@@ -48,9 +48,9 @@ const faqs = [
   },
   {
     id: "faq-4",
-    question: "Can I sponsor a student monthly or yearly?",
+    question: "Can I sponsor a student monthly or by semester?",
     answer:
-      "Yes. Each student profile offers one-time, monthly, yearly, and full scholarship options. The amounts are set by the CEBBD team for that student. For recurring support, you submit a transfer each period and the team records it against the same campaign.",
+      "Yes. Each student profile offers one-time, monthly, semester (1 or 2 semesters), and full scholarship options. The amounts are set by the CEBBD team for that student. For recurring support, you submit a transfer each period and the team records it against the same campaign.",
   },
   {
     id: "faq-5",

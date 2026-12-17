@@ -58,10 +58,10 @@ import type { CampaignStatus, Student } from "@/types";
 import {
   campaignStatusLabels,
   cn,
-  formatMoney,
   generateId,
   slugify,
 } from "@/lib/utils";
+import { useCurrency } from "@/lib/use-currency";
 
 const divisions = [
   "Dhaka",
@@ -165,7 +165,7 @@ const studentSchema = z.object({
     ),
   monthly: z.number({ message: "Enter a monthly amount." }).min(100),
   monthlyOptions: z.string().trim().optional(),
-  yearly: z.number({ message: "Enter a yearly amount." }).min(100),
+  semester: z.number({ message: "Enter a semester amount." }).min(100),
   fullScholarship: z
     .number({ message: "Enter the full scholarship amount." })
     .min(100),
@@ -212,7 +212,7 @@ function studentToForm(student: Student): StudentFormValues {
       ? student.supportPlans.monthlyOptions
       : [student.supportPlans.monthly]
     ).join(", "),
-    yearly: student.supportPlans.yearly,
+    semester: student.supportPlans.semester,
     fullScholarship: student.supportPlans.fullScholarship,
   };
 }
@@ -236,7 +236,7 @@ const emptyForm: StudentFormValues = {
   passingYear: 2026,
   result: "",
   futureGoal: "",
-  requiredAmount: 25000,
+  requiredAmount: 56000,
   campaignStatus: "active",
   visibility: "unpublished",
   featured: false,
@@ -250,11 +250,12 @@ const emptyForm: StudentFormValues = {
   oneTimeOptions: "1000, 2500, 5000, 10000",
   monthly: 2100,
   monthlyOptions: "2100, 1600, 1100",
-  yearly: 7000,
+  semester: 7000,
   fullScholarship: 56000,
 };
 
 export function AdminStudents() {
+  const { format } = useCurrency();
   const {
     hydrated,
     students,
@@ -530,7 +531,7 @@ export function AdminStudents() {
                       <div className="min-w-0">
                         <div className="flex items-center justify-between text-[10px]">
                           <span className="font-semibold text-ink">
-                            {formatMoney(funding.raised)}
+                            {format(funding.raised)}
                           </span>
                           <span className="text-slate-muted">{funding.percent}%</span>
                         </div>
@@ -695,7 +696,7 @@ export function AdminStudents() {
                         {student.visibility === "published" ? "Published" : "Hidden"}
                       </StatusPill>
                       <span className="ml-auto text-[10.5px] text-slate-muted">
-                        {formatMoney(funding.raised)} / {formatMoney(funding.required)}
+                        {format(funding.raised)} / {format(funding.required)}
                       </span>
                     </div>
                     <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted">
@@ -929,7 +930,8 @@ function StudentForm({
           monthly: values.monthly,
           monthlyOptions:
             monthlyOptions.length > 0 ? monthlyOptions : [values.monthly],
-          yearly: values.yearly,
+          semester: values.semester,
+          semesterOptions: [values.semester, values.semester * 2],
           fullScholarship: values.fullScholarship,
         },
         privateInfo: {
@@ -1314,16 +1316,19 @@ function StudentForm({
               {fieldError("monthlyOptions")}
             </div>
             <div>
-              <label htmlFor="yearly" className="mb-1 block text-[11.5px] font-semibold text-ink">
-                Yearly amount (৳)
+              <label htmlFor="semester" className="mb-1 block text-[11.5px] font-semibold text-ink">
+                1 semester amount (৳)
               </label>
               <Input
-                id="yearly"
+                id="semester"
                 type="number"
-                aria-invalid={Boolean(errors.yearly)}
-                {...register("yearly", { valueAsNumber: true })}
+                aria-invalid={Boolean(errors.semester)}
+                {...register("semester", { valueAsNumber: true })}
               />
-              {fieldError("yearly")}
+              <p className="mt-1 text-[10px] text-slate-muted">
+                2 semesters (one year) is shown as double this amount.
+              </p>
+              {fieldError("semester")}
             </div>
             <div>
               <label htmlFor="fullScholarship" className="mb-1 block text-[11.5px] font-semibold text-ink">

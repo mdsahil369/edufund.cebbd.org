@@ -1,4 +1,6 @@
-import { formatCompactMoney } from "@/lib/utils";
+"use client";
+
+import { useCurrency } from "@/lib/use-currency";
 
 interface TrendPoint {
   label: string;
@@ -6,6 +8,7 @@ interface TrendPoint {
 }
 
 export function DonationTrendChart({ data }: { data: TrendPoint[] }) {
+  const { formatCompact } = useCurrency();
   const width = 620;
   const height = 230;
   const padding = { top: 18, right: 16, bottom: 30, left: 52 };
@@ -67,7 +70,7 @@ export function DonationTrendChart({ data }: { data: TrendPoint[] }) {
                 textAnchor="end"
                 className="fill-slate-400 text-[10px]"
               >
-                {formatCompactMoney(value)}
+                {formatCompact(value)}
               </text>
             </g>
           );
@@ -95,7 +98,7 @@ export function DonationTrendChart({ data }: { data: TrendPoint[] }) {
               stroke="#138B60"
               strokeWidth={2.5}
             >
-              <title>{`${point.label}: ${formatCompactMoney(point.value)}`}</title>
+              <title>{`${point.label}: ${formatCompact(point.value)}`}</title>
             </circle>
             <text
               x={point.x}
@@ -127,6 +130,7 @@ export function MethodDonut({
   centerLabel: string;
   centerValue: string;
 }) {
+  const { formatCompact } = useCurrency();
   const total = slices.reduce((sum, slice) => sum + slice.value, 0);
   const radius = 52;
   const circumference = 2 * Math.PI * radius;
@@ -165,7 +169,7 @@ export function MethodDonut({
                 strokeDashoffset={-offset}
                 strokeLinecap="butt"
               >
-                <title>{`${slice.label}: ${formatCompactMoney(slice.value)}`}</title>
+                <title>{`${slice.label}: ${formatCompact(slice.value)}`}</title>
               </circle>
             );
             offset += dash;

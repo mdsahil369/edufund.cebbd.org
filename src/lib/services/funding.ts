@@ -95,7 +95,7 @@ export function fundingForStudent(
   };
 }
 
-const supporterTypes = ["one-time", "monthly", "yearly", "full-scholarship"];
+const supporterTypes = ["one-time", "monthly", "semester", "full-scholarship"];
 
 export async function getRecentSupporters(
   studentId: string,
@@ -120,8 +120,8 @@ export async function getRecentSupporters(
       studentId: row.student_id,
       name: row.donor_name,
       amount: toNumber(row.amount),
-      type: supporterTypes.includes(row.type)
-        ? (row.type as PublicSupporter["type"])
+      type: supporterTypes.includes(row.type === "yearly" ? "semester" : row.type)
+        ? ((row.type === "yearly" ? "semester" : row.type) as PublicSupporter["type"])
         : "one-time",
       paymentDate: row.payment_date,
       submittedAt: row.submitted_at,

@@ -54,11 +54,12 @@ function toDonationType(value: string): DonationType {
   const allowed: DonationType[] = [
     "one-time",
     "monthly",
-    "yearly",
+    "semester",
     "full-scholarship",
   ];
-  return allowed.includes(value as DonationType)
-    ? (value as DonationType)
+  const nextValue = value === "yearly" ? "semester" : value;
+  return allowed.includes(nextValue as DonationType)
+    ? (nextValue as DonationType)
     : "one-time";
 }
 

@@ -227,7 +227,11 @@ export async function setStudentSupportPlansAction(
         plans.monthlyOptions.length > 0
           ? plans.monthlyOptions
           : [plans.monthly, Math.round(plans.monthly * 0.76), Math.round(plans.monthly * 0.52)],
-      support_yearly: plans.yearly,
+      support_semester: plans.semester,
+      support_semester_options:
+        plans.semesterOptions.length > 0
+          ? plans.semesterOptions
+          : [plans.semester, plans.semester * 2],
       support_full_scholarship: plans.fullScholarship,
     })
     .eq("id", id);

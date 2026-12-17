@@ -24,15 +24,17 @@ export type StudentVisibility = "published" | "unpublished";
 export type PublicStudent = Omit<Student, "privateInfo">;
 
 export interface StudentSupportPlans {
-  /** Admin controlled preset amounts for one-time contributions (BDT) */
+  /** Legacy preset amounts for one-time contributions (BDT). One-time donations now use a custom amount. */
   oneTimeOptions: number[];
   /** Default monthly amount (BDT) — the full-support tier */
   monthly: number;
-  /** Selectable monthly tiers (BDT): full / partial / partial */
+  /** Selectable monthly tiers (BDT): full / partial / partial ($17 / $13 / $9) */
   monthlyOptions: number[];
-  /** Admin controlled recurring amount (BDT) */
-  yearly: number;
-  /** Admin controlled full scholarship amount (BDT) */
+  /** One semester amount (BDT) — default 7,000 */
+  semester: number;
+  /** Selectable semester options (BDT): 1 semester / 2 semesters (one year) */
+  semesterOptions: number[];
+  /** Admin controlled full scholarship amount (BDT) — default 56,000 */
   fullScholarship: number;
 }
 
@@ -112,7 +114,7 @@ export interface Session {
 
 /* ------------------------------ Donations ----------------------------- */
 
-export type DonationType = "one-time" | "monthly" | "yearly" | "full-scholarship";
+export type DonationType = "one-time" | "monthly" | "semester" | "full-scholarship";
 export type DonationStatus = "pending" | "approved" | "rejected";
 export type PaymentMethodId =
   | "bank-transfer"
@@ -289,6 +291,8 @@ export interface SiteSettings {
     youtube: string;
   };
   donationNote: string;
+  /** How many BDT one US dollar is worth (e.g. 123). */
+  usdToBdt: number;
 }
 
 export interface ContactMessage {

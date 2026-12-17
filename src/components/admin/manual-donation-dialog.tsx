@@ -31,7 +31,7 @@ import { MIN_ONE_TIME_BDT } from "@/lib/currency";
 const donationTypes: DonationType[] = [
   "one-time",
   "monthly",
-  "yearly",
+  "semester",
   "full-scholarship",
 ];
 const methods: PaymentMethodId[] = [

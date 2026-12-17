@@ -71,9 +71,11 @@ export function mergeSiteSettings(
   stored?: Partial<SiteSettings> | null,
 ): SiteSettings {
   if (!stored) return siteSettings;
+  const rate = Number(stored.usdToBdt);
   return {
     ...siteSettings,
     ...stored,
+    usdToBdt: Number.isFinite(rate) && rate > 0 ? rate : siteSettings.usdToBdt,
     socials: { ...siteSettings.socials, ...(stored.socials ?? {}) },
   };
 }
@@ -99,4 +101,5 @@ export const siteSettings: SiteSettings = {
   },
   donationNote:
     "All donations are processed manually and verified by the CEBBD finance team before they are added to a student's campaign.",
+  usdToBdt: 123,
 };
