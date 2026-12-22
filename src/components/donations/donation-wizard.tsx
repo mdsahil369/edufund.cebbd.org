@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -10,21 +9,17 @@ import {
   AlertCircle,
   ArrowRight,
   BadgeCheck,
-  CalendarClock,
-  CalendarDays,
   Check,
   CheckCircle2,
   Clock3,
   Copy,
-  GraduationCap,
-  Heart,
-  Info,
   Landmark,
   Loader2,
   LockKeyhole,
   Phone,
   ShieldCheck,
   Smartphone,
+  Sparkles,
 } from "lucide-react";
 import { toast } from "sonner";
 import { StudentAvatar } from "@/components/students/student-avatar";
@@ -40,37 +35,14 @@ import {
   TabsTrigger,
 } from "@/components/ui/tabs";
 import { useDemoData } from "@/lib/store/demo-store";
-import type {
-  Donation,
-  DonationType,
-  FundingSummary,
-  PublicStudent,
-} from "@/types";
+import type { Donation, FundingSummary, PublicStudent } from "@/types";
 import {
   cn,
   donationTypeLabels,
   formatDate,
   paymentMethodLabels,
 } from "@/lib/utils";
-import { MIN_ONE_TIME_BDT } from "@/lib/currency";
 import { useCurrency } from "@/lib/use-currency";
-
-const supportTypes: {
-  value: DonationType;
-  label: string;
-  short: string;
-  icon: typeof Heart;
-}[] = [
-  { value: "one-time", label: "One-time donation", short: "One-time", icon: Heart },
-  { value: "monthly", label: "Monthly sponsorship", short: "Monthly", icon: CalendarClock },
-  { value: "semester", label: "Semester sponsorship", short: "Semester", icon: CalendarDays },
-  {
-    value: "full-scholarship",
-    label: "Full remaining need",
-    short: "Full need",
-    icon: GraduationCap,
-  },
-];
 
 type WizardMethod = "bkash" | "bank-transfer" | "nagad";
 
@@ -82,13 +54,6 @@ const methods: {
   { value: "bkash", label: "bKash", icon: Smartphone },
   { value: "nagad", label: "Nagad", icon: Smartphone },
   { value: "bank-transfer", label: "Bank transfer", icon: Landmark },
-];
-
-const validTypes: DonationType[] = [
-  "one-time",
-  "monthly",
-  "semester",
-  "full-scholarship",
 ];
 
 const donationFormSchema = z.object({
@@ -174,18 +139,14 @@ function SectionTitle({
         </span>
         {title}
       </h2>
-      {hint ? (
-        <p className="text-[11px] text-slate-muted">{hint}</p>
-      ) : null}
+      {hint ? <p className="text-[11px] text-slate-muted">{hint}</p> : null}
     </div>
   );
 }
 
 export function DonationWizard({ student, funding }: DonationWizardProps) {
-  const searchParams = useSearchParams();
   const { session, hydrated, submitDonation, paymentSettings } = useDemoData();
-  const { format, currency, rate, toBdtFromDisplay, toDisplayFromBdt } =
-    useCurrency();
+  const { format, currency } = useCurrency();
 
   const internationalSteps = paymentSettings.international ?? [];
   const paymentInstructions = paymentSettings.instructions ?? [];
@@ -194,54 +155,15 @@ export function DonationWizard({ student, funding }: DonationWizardProps) {
   const remaining = Math.max(0, funding.remaining);
   const fullyFunded = funding.required > 0 && remaining <= 0;
 
-  // Default: monthly sponsorship with the first tier selected ($17).
-  const initialType = useMemo(() => {
-    const value = searchParams.get("type");
-    return validTypes.includes(value as DonationType)
-      ? (value as DonationType)
-      : "monthly";
-  }, [searchParams]);
+  // One plan only: the monthly sponsorship amount set by the admin ($17 default).
+  const monthly = useMemo(() => {
+    const value = student.supportPlans.monthly;
+    return Number.isFinite(value) && value > 0 ? value : 2100;
+  }, [student.supportPlans.monthly]);
 
-  const monthlyOptions = useMemo(() => {
-    const options = (student.supportPlans.monthlyOptions ?? []).filter(
-      (value) => Number.isFinite(value) && value > 0,
-    );
-    return options.length > 0
-      ? options
-      : [student.supportPlans.monthly || 2100];
-  }, [student.supportPlans.monthlyOptions, student.supportPlans.monthly]);
-
-  const semesterOptions = useMemo(() => {
-    const options = (student.supportPlans.semesterOptions ?? []).filter(
-      (value) => Number.isFinite(value) && value > 0,
-    );
-    if (options.length > 0) return options;
-    const base = student.supportPlans.semester || 7000;
-    return [base, base * 2];
-  }, [student.supportPlans.semesterOptions, student.supportPlans.semester]);
-
-  const initialAmount = useMemo(() => {
-    if (initialType === "one-time") {
-      return 0;
-    }
-    if (initialType === "monthly") {
-      return monthlyOptions[0];
-    }
-    if (initialType === "semester") {
-      return semesterOptions[0];
-    }
-    return remaining > 0 ? remaining : student.supportPlans.fullScholarship;
-  }, [
-    initialType,
-    monthlyOptions,
-    semesterOptions,
-    remaining,
-    student.supportPlans.fullScholarship,
-  ]);
-
-  const [type, setType] = useState<DonationType>(initialType);
-  const [amount, setAmount] = useState<number>(initialAmount);
+  const [amount, setAmount] = useState<number>(monthly);
   const [submitted, setSubmitted] = useState<Donation | null>(null);
+  const type = "monthly" as const;
 
   // The payment date cannot be in the future. Computed once per mount.
   const today = useMemo(() => new Date().toISOString().slice(0, 10), []);
@@ -252,7 +174,7 @@ export function DonationWizard({ student, funding }: DonationWizardProps) {
       method: "bkash",
       transactionId: "",
       senderReference: "",
-      amount: initialAmount,
+      amount: monthly,
       paymentDate: today,
       message: "",
     },
@@ -261,44 +183,18 @@ export function DonationWizard({ student, funding }: DonationWizardProps) {
   const selectedMethod = form.watch("method");
 
   useEffect(() => {
-    if (type === "one-time") {
-      setAmount(0);
-    } else if (type === "monthly") {
-      setAmount(monthlyOptions[0]);
-    } else if (type === "semester") {
-      setAmount(semesterOptions[0]);
-    } else {
-      setAmount(remaining > 0 ? remaining : student.supportPlans.fullScholarship);
-    }
-  }, [
-    type,
-    monthlyOptions,
-    semesterOptions,
-    remaining,
-    student.supportPlans.fullScholarship,
-  ]);
+    setAmount(monthly);
+  }, [monthly]);
 
   useEffect(() => {
     form.setValue("amount", amount);
   }, [amount, form]);
 
-  // The one-time minimum in the active currency ($8 at the default rate).
-  const minDisplay =
-    currency === "USD"
-      ? Math.max(1, Math.round(MIN_ONE_TIME_BDT / rate))
-      : MIN_ONE_TIME_BDT;
   const amountTooHigh = remaining > 0 && amount > remaining;
-  const amountTooLow =
-    type === "one-time" &&
-    amount > 0 &&
-    toDisplayFromBdt(amount) < minDisplay;
   const amountError = amountTooHigh
-    ? `This student still needs only ${format(remaining)}. Enter that amount or less.`
-    : amountTooLow
-      ? `The minimum one-time donation is ${format(MIN_ONE_TIME_BDT)}.`
-      : null;
-  const blockedByAmount = amount <= 0 || amountTooHigh || amountTooLow;
-  const canSubmit = !blockedByAmount && !form.formState.isSubmitting;
+    ? `This student still needs only ${format(remaining)}. Contact our team to close the campaign.`
+    : null;
+  const canSubmit = !amountTooHigh && !form.formState.isSubmitting;
 
   const onSubmit = form.handleSubmit(async (values) => {
     if (!session?.donorId) {
@@ -307,7 +203,7 @@ export function DonationWizard({ student, funding }: DonationWizardProps) {
     }
     if (amountTooHigh) {
       toast.error(
-        `This student still needs only ${format(remaining)}. Enter that amount or less.`,
+        `This student still needs only ${format(remaining)}. Contact our team.`,
       );
       return;
     }
@@ -465,7 +361,30 @@ export function DonationWizard({ student, funding }: DonationWizardProps) {
           </div>
         ) : (
           <>
-            {/* Manual payment highlight */}
+            {/* The single support plan */}
+            <div className="relative overflow-hidden rounded-2xl border-2 border-brand bg-gradient-to-br from-brand-soft to-white p-4 shadow-[0_16px_40px_-30px_rgba(19,139,96,0.75)] sm:p-5">
+              <span className="absolute top-0 right-0 rounded-bl-xl bg-brand px-3 py-1 text-[10px] font-bold tracking-wider text-white uppercase">
+                Only plan
+              </span>
+              <div className="flex items-center gap-2 text-[11.5px] font-bold tracking-wider text-brand-dark uppercase">
+                <Sparkles className="size-3.5" />
+                Monthly sponsorship
+              </div>
+              <p className="mt-2 flex flex-wrap items-baseline gap-1.5">
+                <span className="text-[2rem] leading-none font-extrabold text-navy">
+                  {format(amount)}
+                </span>
+                <span className="text-[13px] font-semibold text-slate-muted">
+                  / month
+                </span>
+              </p>
+              <p className="mt-2 text-[12px] leading-relaxed text-slate-muted">
+                Send this amount each month. You pay manually and our team
+                records it against {student.fullName.split(" ")[0]}&apos;s
+                campaign. Stop any month by simply not sending the payment.
+              </p>
+            </div>
+
             <div className="flex items-start gap-2.5 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3">
               <span className="mt-0.5 inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white">
                 <Landmark className="size-4" />
@@ -475,188 +394,38 @@ export function DonationWizard({ student, funding }: DonationWizardProps) {
                   Manual payment — three small steps
                 </p>
                 <p className="text-[11.5px] leading-relaxed text-emerald-800/90">
-                  Choose the amount, send the money by bKash, Nagad or bank, then
-                  paste your transaction ID below. Our finance team verifies it
-                  by hand within 1–2 days.
+                  Send the money by bKash, Nagad or bank, then paste your
+                  transaction ID below. Our finance team verifies it by hand
+                  within 1–2 days.
                 </p>
               </div>
-            </div>
-
-            <div className="flex items-start gap-2 rounded-xl border border-sky-200 bg-sky-50 px-3.5 py-2.5 text-[11.5px] leading-relaxed text-sky-800">
-              <Info className="mt-0.5 size-4 shrink-0" />
-              <span>
-                <strong className="font-semibold">
-                  Automatic online payment is in progress.
-                </strong>{" "}
-                Until it is ready, all payments are manual and checked by our
-                team.
-              </span>
             </div>
 
             {/* 1. Amount */}
             <section className="rounded-2xl border border-border bg-white p-4 shadow-sm sm:p-5">
               <SectionTitle
                 step={1}
-                title="Choose your amount"
+                title="Your monthly amount"
                 hint={`Still needed: ${format(remaining)}`}
               />
-
-              <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
-                {supportTypes.map((option) => {
-                  const selected = type === option.value;
-                  return (
-                    <button
-                      key={option.value}
-                      type="button"
-                      onClick={() => setType(option.value)}
-                      title={option.label}
-                      className={cn(
-                        "flex items-center gap-1.5 rounded-xl border px-2.5 py-2.5 text-left text-[12px] font-semibold transition-colors",
-                        selected
-                          ? "border-brand bg-brand text-white"
-                          : "border-border bg-white text-ink hover:border-brand/30 hover:bg-surface",
-                      )}
-                      aria-pressed={selected}
-                    >
-                      <option.icon className="size-3.5 shrink-0" />
-                      <span className="truncate">{option.short}</span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {type === "one-time" ? (
-                <div className="mt-3 max-w-sm">
-                  <label
-                    htmlFor="custom-amount"
-                    className="mb-1 block text-[11px] font-medium text-ink"
-                  >
-                    Enter your own amount ({currency})
-                  </label>
-                  <Input
-                    id="custom-amount"
-                    type="number"
-                    min={minDisplay}
-                    max={
-                      currency === "USD"
-                        ? Math.max(0, Math.floor(remaining / rate))
-                        : Math.max(0, Math.floor(remaining))
-                    }
-                    step={1}
-                    value={amount > 0 ? toDisplayFromBdt(amount) : ""}
-                    onChange={(event) => {
-                      const raw = event.target.value;
-                      if (!raw) {
-                        setAmount(0);
-                        return;
-                      }
-                      const parsed = Number(raw);
-                      if (Number.isFinite(parsed)) {
-                        setAmount(toBdtFromDisplay(parsed));
-                      }
-                    }}
-                    placeholder={currency === "USD" ? "e.g. 20" : "e.g. 2500"}
-                  />
-                  <p className="mt-1 text-[10.5px] leading-relaxed text-slate-muted">
-                    One-time donations are always a custom amount. Minimum{" "}
-                    {format(MIN_ONE_TIME_BDT)}. You cannot give more than the
-                    remaining need ({format(remaining)}).
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-brand/20 bg-brand-soft px-4 py-3">
+                <div>
+                  <p className="text-[10px] font-semibold tracking-wider text-brand-dark uppercase">
+                    {donationTypeLabels.monthly}
+                  </p>
+                  <p className="mt-0.5 text-2xl font-extrabold text-brand-dark">
+                    {format(amount)}
+                    <span className="ml-1 text-[12px] font-semibold text-slate-muted">
+                      / month
+                    </span>
                   </p>
                 </div>
-              ) : (
-                <div className="mt-3 rounded-xl border border-brand/20 bg-brand-soft p-4">
-                  <div className="flex flex-wrap items-end justify-between gap-2">
-                    <div>
-                      <p className="text-[10px] font-semibold tracking-wider text-brand-dark uppercase">
-                        {donationTypeLabels[type]}
-                      </p>
-                      <p className="mt-0.5 text-2xl font-extrabold text-brand-dark">
-                        {format(amount)}
-                      </p>
-                    </div>
-                    {type === "monthly" && (
-                      <p className="text-[11px] text-slate-muted">
-                        Cancel any time by stopping the payment.
-                      </p>
-                    )}
-                  </div>
-                  {type === "monthly" && (
-                    <div className="mt-3 grid gap-2 sm:grid-cols-3">
-                      {monthlyOptions.map(
-                        (tier, index) => {
-                          const disabled = tier > remaining;
-                          return (
-                            <button
-                              key={tier}
-                              type="button"
-                              disabled={disabled}
-                              onClick={() => setAmount(tier)}
-                              className={cn(
-                                "rounded-xl border px-3 py-2 text-left transition-colors",
-                                disabled
-                                  ? "cursor-not-allowed border-border bg-white/50 opacity-50"
-                                  : amount === tier
-                                    ? "border-brand bg-white shadow-sm"
-                                    : "border-border bg-white/60 hover:border-brand/30",
-                              )}
-                            >
-                              <span className="block text-[12.5px] font-extrabold text-brand-dark">
-                                {format(tier)}
-                              </span>
-                              <span className="block text-[10px] text-slate-muted">
-                                {index === 0 ? "Full support" : "Partial support"}
-                              </span>
-                            </button>
-                          );
-                        },
-                      )}
-                    </div>
-                  )}
-                  {type === "semester" && (
-                    <>
-                      <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                        {semesterOptions.map((tier, index) => {
-                          const disabled = tier > remaining;
-                          return (
-                            <button
-                              key={tier}
-                              type="button"
-                              disabled={disabled}
-                              onClick={() => setAmount(tier)}
-                              className={cn(
-                                "rounded-xl border px-3 py-2 text-left transition-colors",
-                                disabled
-                                  ? "cursor-not-allowed border-border bg-white/50 opacity-50"
-                                  : amount === tier
-                                    ? "border-brand bg-white shadow-sm"
-                                    : "border-border bg-white/60 hover:border-brand/30",
-                              )}
-                            >
-                              <span className="block text-[12.5px] font-extrabold text-brand-dark">
-                                {format(tier)}
-                              </span>
-                              <span className="block text-[10px] text-slate-muted">
-                                {index === 0
-                                  ? "1 semester"
-                                  : "2 semesters (1 year)"}
-                              </span>
-                            </button>
-                          );
-                        })}
-                      </div>
-                      <p className="mt-1.5 text-[11.5px] text-slate-muted">
-                        Pay once per semester. Two semesters count as one
-                        academic year.
-                      </p>
-                    </>
-                  )}
-                  {type === "full-scholarship" && (
-                    <p className="mt-1.5 text-[11.5px] text-slate-muted">
-                      Covers the remaining verified need of this campaign.
-                    </p>
-                  )}
-                </div>
-              )}
+                <p className="max-w-[15rem] text-[11px] leading-relaxed text-slate-muted">
+                  The amount is set by the CEBBD team. Pay in{" "}
+                  <strong className="text-ink">{currency}</strong> using the
+                  payment details below.
+                </p>
+              </div>
 
               {amountError && (
                 <p className="mt-2.5 flex items-start gap-1.5 text-[11.5px] font-medium text-red-600">
@@ -675,7 +444,7 @@ export function DonationWizard({ student, funding }: DonationWizardProps) {
               />
 
               <Tabs defaultValue="bkash" className="mt-3">
-                <TabsList className="grid w-full grid-cols-4">
+                <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4">
                   <TabsTrigger value="bkash">bKash</TabsTrigger>
                   <TabsTrigger value="nagad">Nagad</TabsTrigger>
                   <TabsTrigger value="bank-transfer">Bank</TabsTrigger>
@@ -750,15 +519,21 @@ export function DonationWizard({ student, funding }: DonationWizardProps) {
               </Tabs>
 
               {paymentInstructions.length > 0 && (
-                <div className="mt-3 rounded-xl border border-border bg-surface px-3 py-2.5">
-                  <p className="text-[11px] font-semibold text-navy">
-                    Payment notes
+                <div className="mt-4 rounded-xl border-2 border-amber-200 bg-amber-50/70 p-4">
+                  <p className="flex items-center gap-2 text-[14px] font-bold text-amber-900">
+                    <AlertCircle className="size-4 shrink-0" />
+                    Payment notes — please read before you pay
                   </p>
-                  <ol className="mt-1 space-y-1 text-[11px] leading-relaxed text-slate-muted">
+                  <ol className="mt-3 space-y-2.5">
                     {paymentInstructions.map((instruction, index) => (
-                      <li key={instruction} className="flex gap-1.5">
-                        <span className="font-bold text-brand">{index + 1}.</span>
-                        {instruction}
+                      <li
+                        key={instruction}
+                        className="flex gap-2.5 text-[13px] leading-relaxed font-medium text-ink"
+                      >
+                        <span className="mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-amber-500 text-[11px] font-bold text-white">
+                          {index + 1}
+                        </span>
+                        <span>{instruction}</span>
                       </li>
                     ))}
                   </ol>
@@ -933,7 +708,7 @@ export function DonationWizard({ student, funding }: DonationWizardProps) {
                   )}
                   {form.formState.isSubmitting
                     ? "Submitting…"
-                    : `Submit ${format(amount)} for verification`}
+                    : `Submit ${format(amount)} / month for verification`}
                 </Button>
               </form>
             </section>
@@ -969,28 +744,19 @@ export function DonationWizard({ student, funding }: DonationWizardProps) {
           </div>
         </div>
 
-        <div className="rounded-2xl border border-border bg-white p-4 shadow-sm">
-          <p className="text-[10px] font-bold tracking-[0.18em] text-slate-muted uppercase">
-            Your support
+        <div className="rounded-2xl border border-brand/20 bg-brand-soft p-4 shadow-sm">
+          <p className="text-[10px] font-bold tracking-[0.18em] text-brand-dark uppercase">
+            Your monthly support
           </p>
-          <dl className="mt-2.5 space-y-2 text-[12px]">
-            <div className="flex justify-between gap-3">
-              <dt className="text-slate-muted">Type</dt>
-              <dd className="font-semibold text-ink">
-                {donationTypeLabels[type]}
-              </dd>
-            </div>
-            <div className="flex justify-between gap-3">
-              <dt className="text-slate-muted">Amount</dt>
-              <dd className="font-bold text-brand-dark">{format(amount)}</dd>
-            </div>
-            <div className="flex justify-between gap-3">
-              <dt className="text-slate-muted">Status</dt>
-              <dd>
-                <StatusPill tone="warning">Pending verification</StatusPill>
-              </dd>
-            </div>
-          </dl>
+          <p className="mt-1.5 text-2xl font-extrabold text-brand-dark">
+            {format(amount)}
+            <span className="ml-1 text-[11.5px] font-semibold text-slate-muted">
+              / month
+            </span>
+          </p>
+          <p className="mt-2 flex items-center gap-1.5 text-[11px] text-slate-muted">
+            <StatusPill tone="warning">Pending verification</StatusPill>
+          </p>
         </div>
 
         <div className="rounded-2xl border border-border bg-white p-4 shadow-sm">
@@ -1001,7 +767,7 @@ export function DonationWizard({ student, funding }: DonationWizardProps) {
           <ul className="mt-2 space-y-1.5 text-[10.5px] leading-relaxed text-slate-muted">
             <li>• Manual payments only — no card details are collected.</li>
             <li>• Our finance team verifies every transaction by hand.</li>
-            <li>• You cannot donate more than the remaining need.</li>
+            <li>• One plan: the monthly sponsorship amount.</li>
           </ul>
         </div>
 

@@ -22,9 +22,16 @@ interface HeroProps {
   testimonials: HeroTestimonialImage[];
   featuredStudent?: PublicStudent;
   funding?: FundingSummary;
+  /** Live count of published students, from the database. */
+  studentCount?: number;
 }
 
-export function HomeHero({ testimonials, featuredStudent, funding }: HeroProps) {
+export function HomeHero({
+  testimonials,
+  featuredStudent,
+  funding,
+  studentCount,
+}: HeroProps) {
   return (
     <section className="relative overflow-hidden bg-white">
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
@@ -68,9 +75,10 @@ export function HomeHero({ testimonials, featuredStudent, funding }: HeroProps) 
           </h1>
 
           <p className="mt-6 max-w-xl text-[15.5px] leading-relaxed text-slate-muted sm:text-base">
-            CEB has carefully shortlisted 18 deserving students from hundreds of
-            SSC and HSC dropouts. Your sponsorship can help them earn a Diploma in
-            Engineering and build a future as skilled professionals.
+            CEB has carefully shortlisted {studentCount ? `${studentCount} ` : ""}
+            deserving students from hundreds of SSC and HSC dropouts. Your
+            sponsorship can help them earn a Diploma in Engineering and build a
+            future as skilled professionals.
           </p>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -106,7 +114,7 @@ export function HomeHero({ testimonials, featuredStudent, funding }: HeroProps) 
           </div>
         </div>
 
-        <div className="relative mx-auto w-full max-w-[470px] lg:mx-0 lg:ml-auto">
+        <div className="relative mx-auto w-full max-w-[420px] lg:mx-0 lg:ml-auto lg:max-w-[390px]">
           {testimonials.length > 0 ? (
             <HeroTestimonialCarousel testimonials={testimonials} />
           ) : featuredStudent && funding ? (
@@ -128,7 +136,7 @@ function FeaturedStudentCard({
   return (
     <div className="relative">
       <div
-        className="absolute -inset-5 rounded-[2.6rem] bg-brand-light/70 blur-2xl"
+        className="absolute -inset-3 rounded-[1.9rem] bg-brand-light/50 blur-xl"
         aria-hidden="true"
       />
 

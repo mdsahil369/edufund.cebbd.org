@@ -17,6 +17,7 @@ import {
 import { SectionHeading } from "@/components/shared/section-heading";
 import { Reveal } from "@/components/shared/reveal";
 import { Button } from "@/components/ui/button";
+import { getPublishedStudentCount } from "@/lib/services/students";
 
 export const metadata: Metadata = {
   title: "About CEBBD",
@@ -69,7 +70,9 @@ const verificationSteps = [
   },
 ];
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const studentCount = await getPublishedStudentCount();
+
   return (
     <>
       <section className="relative overflow-hidden bg-navy text-white">
@@ -153,7 +156,7 @@ export default function AboutPage() {
               <p className="text-[9px] font-bold uppercase tracking-wider text-slate-muted">
                 Shortlisted students
               </p>
-              <p className="text-xl font-extrabold">18</p>
+              <p className="text-xl font-extrabold">{studentCount}</p>
             </div>
           </Reveal>
         </div>

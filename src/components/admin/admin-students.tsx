@@ -151,24 +151,6 @@ const studentSchema = z.object({
   guardianOccupation: z.string().trim().optional(),
   familyIncome: z.string().trim().optional(),
   adminNotes: z.string().trim().optional(),
-  oneTimeOptions: z
-    .string()
-    .trim()
-    .min(1, "Add at least one one-time amount.")
-    .refine(
-      (value) =>
-        value
-          .split(",")
-          .map((item) => Number(item.trim()))
-          .every((amount) => Number.isFinite(amount) && amount >= 100),
-      "Use comma-separated amounts of ৳100 or more.",
-    ),
-  monthly: z.number({ message: "Enter a monthly amount." }).min(100),
-  monthlyOptions: z.string().trim().optional(),
-  semester: z.number({ message: "Enter a semester amount." }).min(100),
-  fullScholarship: z
-    .number({ message: "Enter the full scholarship amount." })
-    .min(100),
 });
 
 type StudentFormValues = z.infer<typeof studentSchema>;
@@ -206,14 +188,6 @@ function studentToForm(student: Student): StudentFormValues {
       ? String(student.privateInfo.familyIncome)
       : "",
     adminNotes: student.privateInfo.adminNotes ?? "",
-    oneTimeOptions: student.supportPlans.oneTimeOptions.join(", "),
-    monthly: student.supportPlans.monthly,
-    monthlyOptions: (student.supportPlans.monthlyOptions.length > 0
-      ? student.supportPlans.monthlyOptions
-      : [student.supportPlans.monthly]
-    ).join(", "),
-    semester: student.supportPlans.semester,
-    fullScholarship: student.supportPlans.fullScholarship,
   };
 }
 
@@ -247,11 +221,6 @@ const emptyForm: StudentFormValues = {
   guardianOccupation: "",
   familyIncome: "",
   adminNotes: "",
-  oneTimeOptions: "1000, 2500, 5000, 10000",
-  monthly: 2100,
-  monthlyOptions: "2100, 1600, 1100",
-  semester: 7000,
-  fullScholarship: 56000,
 };
 
 export function AdminStudents() {
@@ -830,6 +799,9 @@ function StudentForm({
   onSave,
 }: StudentFormProps) {
   const { categories } = useDemoData();
+  const { format, rate } = useCurrency();
+  // One fixed online payment plan: $17 per month, stored in BDT.
+  const monthlyBdt = Math.round(17 * rate);
   const categoryOptions =
     categories.length > 0 ? categories : educationCategories;
   const [photoUrl, setPhotoUrl] = useState<string | undefined>(student?.photoUrl);
@@ -875,16 +847,6 @@ function StudentForm({
       return;
     }
 
-    const oneTimeOptions = values.oneTimeOptions
-      .split(",")
-      .map((item) => Number(item.trim()))
-      .filter((amount) => Number.isFinite(amount) && amount > 0);
-
-    const monthlyOptions = (values.monthlyOptions ?? "")
-      .split(",")
-      .map((item) => Number(item.trim()))
-      .filter((amount) => Number.isFinite(amount) && amount >= 100);
-
     const familyIncome = values.familyIncome
       ? Number(values.familyIncome.replace(/[^0-9]/g, ""))
       : undefined;
@@ -925,14 +887,15 @@ function StudentForm({
         campaignStatus: values.campaignStatus,
         visibility: values.visibility,
         featured: values.featured,
+        // One plan only: monthly sponsorship. The other plan fields keep
+        // valid defaults so the database row stays consistent.
         supportPlans: {
-          oneTimeOptions,
-          monthly: values.monthly,
-          monthlyOptions:
-            monthlyOptions.length > 0 ? monthlyOptions : [values.monthly],
-          semester: values.semester,
-          semesterOptions: [values.semester, values.semester * 2],
-          fullScholarship: values.fullScholarship,
+          oneTimeOptions: [monthlyBdt],
+          monthly: monthlyBdt,
+          monthlyOptions: [monthlyBdt],
+          semester: 7000,
+          semesterOptions: [7000, 14000],
+          fullScholarship: values.requiredAmount,
         },
         privateInfo: {
           mobile: values.mobile,
@@ -1276,71 +1239,21 @@ function StudentForm({
               {fieldError("requiredAmount")}
             </div>
             <div>
-              <label htmlFor="oneTimeOptions" className="mb-1 block text-[11.5px] font-semibold text-ink">
-                One-time options (comma separated)
-              </label>
-              <Input
-                id="oneTimeOptions"
-                placeholder="1000, 2500, 5000"
-                aria-invalid={Boolean(errors.oneTimeOptions)}
-                {...register("oneTimeOptions")}
-              />
-              {fieldError("oneTimeOptions")}
-            </div>
-            <div>
-              <label htmlFor="monthly" className="mb-1 block text-[11.5px] font-semibold text-ink">
-                Monthly amount (৳)
-              </label>
-              <Input
-                id="monthly"
-                type="number"
-                aria-invalid={Boolean(errors.monthly)}
-                {...register("monthly", { valueAsNumber: true })}
-              />
-              {fieldError("monthly")}
-            </div>
-            <div className="sm:col-span-2">
-              <label htmlFor="monthlyOptions" className="mb-1 block text-[11.5px] font-semibold text-ink">
-                Monthly tiers (৳, comma separated)
-              </label>
-              <Input
-                id="monthlyOptions"
-                placeholder="2100, 1600, 1100"
-                aria-invalid={Boolean(errors.monthlyOptions)}
-                {...register("monthlyOptions")}
-              />
+              <span className="mb-1 block text-[11.5px] font-semibold text-ink">
+                Monthly sponsorship
+              </span>
+              <div className="flex h-10 items-center justify-between rounded-lg border border-brand/20 bg-brand-soft px-3">
+                <span className="text-[13px] font-bold text-brand-dark">
+                  $17 / month
+                </span>
+                <span className="text-[11px] font-semibold text-slate-muted">
+                  {format(monthlyBdt)}
+                </span>
+              </div>
               <p className="mt-1 text-[10px] text-slate-muted">
-                2,100 / 1,600 / 1,100 show as $17 / $13 / $9 per month (full,
-                partial, partial support).
+                Fixed online payment plan. Saved in BDT at the site exchange
+                rate.
               </p>
-              {fieldError("monthlyOptions")}
-            </div>
-            <div>
-              <label htmlFor="semester" className="mb-1 block text-[11.5px] font-semibold text-ink">
-                1 semester amount (৳)
-              </label>
-              <Input
-                id="semester"
-                type="number"
-                aria-invalid={Boolean(errors.semester)}
-                {...register("semester", { valueAsNumber: true })}
-              />
-              <p className="mt-1 text-[10px] text-slate-muted">
-                2 semesters (one year) is shown as double this amount.
-              </p>
-              {fieldError("semester")}
-            </div>
-            <div>
-              <label htmlFor="fullScholarship" className="mb-1 block text-[11.5px] font-semibold text-ink">
-                Full scholarship (৳)
-              </label>
-              <Input
-                id="fullScholarship"
-                type="number"
-                aria-invalid={Boolean(errors.fullScholarship)}
-                {...register("fullScholarship", { valueAsNumber: true })}
-              />
-              {fieldError("fullScholarship")}
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>

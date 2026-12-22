@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
+import { WhatsappFloat } from "@/components/layout/whatsapp-float";
+import { DonorQuickLink } from "@/components/layout/donor-quick-link";
 
 export default function PublicLayout({ children }: { children: ReactNode }) {
   return (
@@ -10,6 +12,8 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
         {children}
       </main>
       <SiteFooter />
+      <DonorQuickLink />
+      <WhatsappFloat />
     </div>
   );
 }

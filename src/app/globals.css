@@ -2,6 +2,22 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+/* Every clickable control shows a pointer cursor. */
+button:not(:disabled),
+[role="button"]:not([aria-disabled="true"]),
+[role="menuitem"]:not([data-disabled]),
+[role="option"]:not([data-disabled]),
+[role="tab"]:not([data-disabled]),
+[role="switch"]:not([data-disabled]),
+summary {
+  cursor: pointer;
+}
+
+/* Keep the page steady when a dropdown hides and restores the scrollbar. */
+html {
+  scrollbar-gutter: stable;
+}
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {

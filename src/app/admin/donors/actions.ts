@@ -342,3 +342,26 @@ export async function reviewDonationAction(
 
   return { ok: true, donation: toDonation(data as DonationRow) };
 }
+
+/**
+ * Permanently remove a donation row. Admins use this after an approved payment
+ * turns out to be a duplicate, a fake transfer, or was recorded by mistake.
+ */
+export async function deleteDonationAction(
+  donationId: string,
+): Promise<AdminDonorResult> {
+  const { supabase, error } = await requireAdmin();
+  if (!supabase) return { ok: false, error: error ?? UNAUTHORISED };
+
+  const { error: deleteError } = await supabase
+    .from("donations")
+    .delete()
+    .eq("id", donationId);
+
+  if (deleteError) {
+    console.error("[admin/donations] Delete failed:", deleteError.message);
+    return { ok: false, error: "Could not delete this donation." };
+  }
+
+  return { ok: true };
+}

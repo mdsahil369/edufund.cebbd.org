@@ -41,7 +41,7 @@ const steps = [
     icon: CalendarClock,
     title: "Track everything",
     description:
-      "Sign in to your donor dashboard to follow every donation from pending to approved. Monthly and semester sponsors repeat the same simple step.",
+      "Sign in to your donor dashboard to follow every donation from pending to approved. Monthly sponsors repeat the same simple step each month.",
   },
   {
     icon: LayoutDashboard,

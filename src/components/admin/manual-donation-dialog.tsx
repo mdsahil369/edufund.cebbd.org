@@ -25,15 +25,11 @@ import {
 } from "@/components/ui/select";
 import { useDemoData } from "@/lib/store/demo-store";
 import type { DonationType, PaymentMethodId } from "@/types";
-import { donationTypeLabels, paymentMethodLabels } from "@/lib/utils";
-import { MIN_ONE_TIME_BDT } from "@/lib/currency";
+import { paymentMethodLabels } from "@/lib/utils";
 
-const donationTypes: DonationType[] = [
-  "one-time",
-  "monthly",
-  "semester",
-  "full-scholarship",
-];
+// One plan only: every donation is a monthly sponsorship.
+const donationType: DonationType = "monthly";
+
 const methods: PaymentMethodId[] = [
   "bkash",
   "bank-transfer",
@@ -52,7 +48,6 @@ export function ManualDonationDialog() {
 
   const [donorId, setDonorId] = useState("");
   const [studentId, setStudentId] = useState("");
-  const [type, setType] = useState<DonationType>("one-time");
   const [amount, setAmount] = useState("");
   const [method, setMethod] = useState<PaymentMethodId>("bkash");
   const [transactionId, setTransactionId] = useState("");
@@ -66,7 +61,6 @@ export function ManualDonationDialog() {
   const reset = () => {
     setDonorId("");
     setStudentId("");
-    setType("one-time");
     setAmount("");
     setMethod("bkash");
     setTransactionId("");
@@ -86,8 +80,8 @@ export function ManualDonationDialog() {
       toast.error("Choose the student this donation supports.");
       return;
     }
-    if (!Number.isFinite(parsedAmount) || parsedAmount < MIN_ONE_TIME_BDT) {
-      toast.error("Enter an amount of at least ৳1,000.");
+    if (!Number.isFinite(parsedAmount) || parsedAmount < 100) {
+      toast.error("Enter an amount of ৳100 or more.");
       return;
     }
 
@@ -95,7 +89,7 @@ export function ManualDonationDialog() {
     const result = await addManualDonation({
       donorId,
       studentId,
-      type,
+      type: donationType,
       amount: parsedAmount,
       method,
       transactionId: transactionId.trim() || undefined,
@@ -179,22 +173,13 @@ export function ManualDonationDialog() {
               </Select>
             </div>
             <div>
-              <Label htmlFor="manual-type">Support type</Label>
-              <Select
-                value={type}
-                onValueChange={(value) => setType(value as DonationType)}
+              <Label htmlFor="manual-type">Support plan</Label>
+              <div
+                id="manual-type"
+                className="mt-1.5 flex h-9 items-center rounded-md border border-border bg-surface px-3 text-[13px] font-semibold text-navy"
               >
-                <SelectTrigger id="manual-type" className="mt-1.5">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {donationTypes.map((item) => (
-                    <SelectItem key={item} value={item}>
-                      {donationTypeLabels[item]}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                Monthly sponsorship
+              </div>
             </div>
             <div>
               <Label htmlFor="manual-method">Payment method</Label>
@@ -219,7 +204,7 @@ export function ManualDonationDialog() {
               <Input
                 id="manual-amount"
                 type="number"
-                min={MIN_ONE_TIME_BDT}
+                min={100}
                 step={100}
                 value={amount}
                 onChange={(event) => setAmount(event.target.value)}

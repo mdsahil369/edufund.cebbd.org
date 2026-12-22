@@ -10,7 +10,10 @@ import { StudentCard } from "@/components/students/student-card";
 import { SuccessStoriesGrid } from "@/components/stories/success-stories-grid";
 import { SectionHeading } from "@/components/shared/section-heading";
 import { Button } from "@/components/ui/button";
-import { getFeaturedStudents } from "@/lib/services/students";
+import {
+  getFeaturedStudents,
+  getPublishedStudentCount,
+} from "@/lib/services/students";
 import {
   getStudentTestimonials,
   getSuccessStories,
@@ -30,12 +33,14 @@ export const metadata: Metadata = {
 };
 
 export default async function HomePage() {
-  const [students, totals, stories, testimonials] = await Promise.all([
-    getFeaturedStudents(6),
-    getFundingTotals(),
-    getSuccessStories(),
-    getStudentTestimonials(),
-  ]);
+  const [students, totals, stories, testimonials, studentCount] =
+    await Promise.all([
+      getFeaturedStudents(6),
+      getFundingTotals(),
+      getSuccessStories(),
+      getStudentTestimonials(),
+      getPublishedStudentCount(),
+    ]);
   const featured = students.map(toPublicStudent);
   // Latest news first on the home page, regardless of the admin sort order.
   const latestStories = [...stories].sort(
@@ -60,6 +65,7 @@ export default async function HomePage() {
         testimonials={heroTestimonials}
         featuredStudent={heroStudent}
         funding={heroFunding}
+        studentCount={studentCount}
       />
       <ImpactStatsSection />
 
@@ -85,12 +91,12 @@ export default async function HomePage() {
         </section>
       )}
 
-      <section className="section-pad bg-white">
+      <section className="bg-white pt-8 pb-14 sm:pt-10 sm:pb-20">
         <div className="container-page">
           <SectionHeading
             eyebrow="Featured students"
             title="Meet students waiting for a chance to continue"
-            description="Each of these 18 students has been visited and verified by CEBBD. Every contribution is recorded, reviewed, and paid directly toward their education costs."
+            description={`Each of these ${studentCount} students has been visited and verified by CEBBD. Every contribution is recorded, reviewed, and paid directly toward their education costs.`}
             action={
               <Button asChild variant="outline">
                 <Link href="/students">

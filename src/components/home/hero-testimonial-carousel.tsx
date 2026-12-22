@@ -45,15 +45,17 @@ export function HeroTestimonialCarousel({
 
   if (count === 0) return null;
 
+  const active = testimonials[index] ?? testimonials[0];
+
   return (
     <div className={cn("relative", className)}>
       <div
-        className="absolute -inset-5 rounded-[2.6rem] bg-brand-light/70 blur-2xl"
+        className="absolute -inset-2 rounded-[1.7rem] bg-brand-light/30 blur-lg"
         aria-hidden="true"
       />
 
-      <figure className="relative overflow-hidden rounded-[2rem] border border-border bg-white shadow-[0_30px_80px_-30px_rgba(16,42,67,0.45)]">
-        <div className="relative aspect-[4/5] w-full sm:aspect-[5/5.4]">
+      <figure className="relative overflow-hidden rounded-2xl border border-border bg-white p-1.5 shadow-[0_1px_2px_rgba(16,42,67,0.05),0_16px_36px_-26px_rgba(16,42,67,0.35)] ring-1 ring-black/[0.02]">
+        <div className="relative aspect-[4/5] w-full overflow-hidden rounded-xl bg-surface sm:aspect-[5/5.3]">
           {testimonials.map((item, itemIndex) => (
             <Image
               key={item.id}
@@ -61,7 +63,7 @@ export function HeroTestimonialCarousel({
               alt={`${item.name} testimonial`}
               fill
               unoptimized
-              sizes="(min-width: 1024px) 470px, 100vw"
+              sizes="(min-width: 1024px) 400px, 100vw"
               priority={itemIndex === 0}
               className={cn(
                 "object-contain transition-opacity duration-700 ease-out",
@@ -71,10 +73,19 @@ export function HeroTestimonialCarousel({
           ))}
         </div>
 
-        {count > 1 && (
-          <>
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 bg-gradient-to-t from-navy/45 to-transparent p-3 pt-10">
-              <div className="pointer-events-auto flex items-center gap-1.5">
+        <figcaption className="flex items-center justify-between gap-3 px-2 py-2.5">
+          <div className="min-w-0">
+            <p className="truncate text-[12px] font-bold text-navy">
+              {active.name}
+            </p>
+            <p className="text-[10px] font-medium tracking-wide text-slate-muted uppercase">
+              Student story · {index + 1} of {count}
+            </p>
+          </div>
+
+          {count > 1 && (
+            <div className="flex items-center gap-1.5">
+              <div className="mr-1 flex items-center gap-1">
                 {testimonials.map((item, itemIndex) => (
                   <button
                     key={item.id}
@@ -85,33 +96,31 @@ export function HeroTestimonialCarousel({
                     className={cn(
                       "h-1.5 rounded-full transition-all",
                       itemIndex === index
-                        ? "w-6 bg-white"
-                        : "w-1.5 bg-white/50 hover:bg-white/75",
+                        ? "w-4 bg-brand"
+                        : "w-1.5 bg-border hover:bg-slate-300",
                     )}
                   />
                 ))}
               </div>
-              <div className="pointer-events-auto flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => go(index - 1)}
-                  aria-label="Previous testimonial"
-                  className="inline-flex size-8 items-center justify-center rounded-full bg-white/85 text-navy transition hover:bg-white"
-                >
-                  <ChevronLeft className="size-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => go(index + 1)}
-                  aria-label="Next testimonial"
-                  className="inline-flex size-8 items-center justify-center rounded-full bg-white/85 text-navy transition hover:bg-white"
-                >
-                  <ChevronRight className="size-4" />
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => go(index - 1)}
+                aria-label="Previous testimonial"
+                className="inline-flex size-7 items-center justify-center rounded-full border border-border bg-white text-navy transition hover:border-brand/40 hover:text-brand"
+              >
+                <ChevronLeft className="size-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => go(index + 1)}
+                aria-label="Next testimonial"
+                className="inline-flex size-7 items-center justify-center rounded-full border border-border bg-white text-navy transition hover:border-brand/40 hover:text-brand"
+              >
+                <ChevronRight className="size-3.5" />
+              </button>
             </div>
-          </>
-        )}
+          )}
+        </figcaption>
       </figure>
     </div>
   );

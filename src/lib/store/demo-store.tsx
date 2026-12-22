@@ -58,6 +58,7 @@ import {
 } from "@/app/dashboard/actions";
 import {
   createManualDonationAction,
+  deleteDonationAction,
   listDonorsForAdminAction,
   reviewDonationAction,
   setDonorStatusAction,
@@ -213,6 +214,7 @@ interface DemoContextValue extends DemoDataState {
   }) => Promise<DonorActionResult>;
   approveDonation: (id: string) => Promise<DonorActionResult>;
   rejectDonation: (id: string, note: string) => Promise<DonorActionResult>;
+  deleteDonation: (id: string) => Promise<DonorActionResult>;
   startConversation: (
     studentId: string,
     body: string,
@@ -650,6 +652,21 @@ export function DemoProvider({ children }: { children: ReactNode }) {
         donations: previous.donations.map((donation) =>
           donation.id === id ? result.donation : donation,
         ),
+      }));
+      await refreshFundingSummaries();
+      return { ok: true };
+    },
+    [refreshFundingSummaries],
+  );
+
+  const deleteDonation = useCallback(
+    async (id: string): Promise<DonorActionResult> => {
+      const result = await deleteDonationAction(id);
+      if (!result.ok) return result;
+
+      setState((previous) => ({
+        ...previous,
+        donations: previous.donations.filter((donation) => donation.id !== id),
       }));
       await refreshFundingSummaries();
       return { ok: true };
@@ -1151,6 +1168,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
       addManualDonation,
       approveDonation,
       rejectDonation,
+      deleteDonation,
       startConversation,
       sendDonorMessage,
       sendAdminReply,
@@ -1184,6 +1202,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
       addManualDonation,
       approveDonation,
       rejectDonation,
+      deleteDonation,
       startConversation,
       sendDonorMessage,
       sendAdminReply,

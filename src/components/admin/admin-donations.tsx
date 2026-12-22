@@ -9,6 +9,7 @@ import {
   Receipt,
   Search,
   ShieldCheck,
+  Trash2,
   XCircle,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -62,6 +63,7 @@ export function AdminDonations() {
     students,
     approveDonation,
     rejectDonation,
+    deleteDonation,
   } = useDemoData();
   const { format } = useCurrency();
 
@@ -176,6 +178,29 @@ export function AdminDonations() {
     }
 
     toast.success("Donation rejected. The donor can see the review note.");
+    setSelected(null);
+  };
+
+  const remove = async () => {
+    if (!selected || reviewing) return;
+    if (
+      !window.confirm(
+        `Delete donation ${selected.receiptNumber}? This cannot be undone.`,
+      )
+    ) {
+      return;
+    }
+
+    setReviewing(true);
+    const result = await deleteDonation(selected.id);
+    setReviewing(false);
+
+    if (!result.ok) {
+      toast.error(result.error);
+      return;
+    }
+
+    toast.success("Donation deleted.");
     setSelected(null);
   };
 
@@ -557,58 +582,70 @@ export function AdminDonations() {
                   </div>
                 )}
 
+                <div>
+                  <label
+                    htmlFor="reviewNote"
+                    className="mb-1 block text-[11.5px] font-semibold text-ink"
+                  >
+                    Review note{" "}
+                    <span className="font-normal text-slate-muted">
+                      (required if rejecting)
+                    </span>
+                  </label>
+                  <Textarea
+                    id="reviewNote"
+                    value={reviewNote}
+                    onChange={(event) => setReviewNote(event.target.value)}
+                    rows={2}
+                    placeholder="Explain any issue with the transaction, or leave a note for the donor."
+                  />
+                </div>
+
                 {selected.status === "pending" ? (
-                  <>
-                    <div>
-                      <label
-                        htmlFor="reviewNote"
-                        className="mb-1 block text-[11.5px] font-semibold text-ink"
-                      >
-                        Review note{" "}
-                        <span className="font-normal text-slate-muted">
-                          (required if rejecting)
-                        </span>
-                      </label>
-                      <Textarea
-                        id="reviewNote"
-                        value={reviewNote}
-                        onChange={(event) => setReviewNote(event.target.value)}
-                        rows={2}
-                        placeholder="Explain any issue with the transaction, or leave a note for the donor."
-                      />
-                    </div>
-
-                    <div className="rounded-lg border border-brand/15 bg-brand-soft p-3 text-[10.5px] leading-relaxed text-slate-muted">
-                      Approving adds this amount to the student&apos;s public
-                      campaign total and marks the payment as verified.
-                    </div>
-
-                    <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-                      <Button variant="outline" onClick={() => setSelected(null)}>
-                        Close
-                      </Button>
-                      <Button
-                        variant="outline"
-                        className="border-red-200 text-red-700 hover:bg-red-50"
-                        onClick={reject}
-                        disabled={reviewing}
-                      >
-                        <XCircle className="size-4" />
-                        Reject
-                      </Button>
-                      <Button onClick={approve} disabled={reviewing}>
-                        <CheckCircle2 className="size-4" />
-                        {reviewing ? "Saving…" : "Approve donation"}
-                      </Button>
-                    </div>
-                  </>
+                  <div className="rounded-lg border border-brand/15 bg-brand-soft p-3 text-[10.5px] leading-relaxed text-slate-muted">
+                    Approving adds this amount to the student&apos;s public
+                    campaign total and marks the payment as verified.
+                  </div>
                 ) : (
-                  <div className="flex justify-end">
-                    <Button variant="outline" onClick={() => setSelected(null)}>
-                      Close
-                    </Button>
+                  <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-[10.5px] leading-relaxed text-amber-800">
+                    This payment is already {donationStatusLabels[selected.status].toLowerCase()}.
+                    You can change it to rejected, or delete the record so it no
+                    longer counts toward the campaign.
                   </div>
                 )}
+
+                <div className="flex flex-col-reverse gap-2 sm:flex-row sm:flex-wrap sm:justify-end">
+                  <Button variant="outline" onClick={() => setSelected(null)}>
+                    Close
+                  </Button>
+                  {selected.status !== "rejected" && (
+                    <Button
+                      variant="outline"
+                      className="border-red-200 text-red-700 hover:bg-red-50"
+                      onClick={reject}
+                      disabled={reviewing}
+                    >
+                      <XCircle className="size-4" />
+                      {selected.status === "approved"
+                        ? "Reject payment"
+                        : "Reject"}
+                    </Button>
+                  )}
+                  <Button
+                    variant="destructive-soft"
+                    onClick={remove}
+                    disabled={reviewing}
+                  >
+                    <Trash2 className="size-4" />
+                    Delete
+                  </Button>
+                  {selected.status === "pending" && (
+                    <Button onClick={approve} disabled={reviewing}>
+                      <CheckCircle2 className="size-4" />
+                      {reviewing ? "Saving…" : "Approve donation"}
+                    </Button>
+                  )}
+                </div>
               </div>
             </>
           )}

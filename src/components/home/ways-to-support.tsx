@@ -17,7 +17,7 @@ const ways = [
     description:
       "Choose a verified student and support their education directly. Follow their progress from application to graduation.",
     points: [
-      "One-time or recurring support",
+      "$17 monthly sponsorship",
       "Direct fee payments to institutions",
       "Personal updates through our team",
     ],

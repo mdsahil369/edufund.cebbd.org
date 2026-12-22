@@ -48,9 +48,9 @@ const faqs = [
   },
   {
     id: "faq-4",
-    question: "Can I sponsor a student monthly or by semester?",
+    question: "How do I sponsor a student?",
     answer:
-      "Yes. Each student profile offers one-time, monthly, semester (1 or 2 semesters), and full scholarship options. The amounts are set by the CEBBD team for that student. For recurring support, you submit a transfer each period and the team records it against the same campaign.",
+      "Each student profile has one plan: monthly sponsorship ($17 per month by default). The amount is set by the CEBBD team for that student. Each month you send the payment by bKash, Nagad or bank, submit the transaction ID, and the team records it against the same campaign.",
   },
   {
     id: "faq-5",

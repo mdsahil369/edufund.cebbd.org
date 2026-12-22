@@ -6,6 +6,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import {
   ArrowLeft,
+  ArrowLeftRight,
   Bell,
   ExternalLink,
   LogOut,
@@ -49,8 +50,14 @@ interface AppShellProps {
 export function AppShell({ variant, nav, children }: AppShellProps) {
   const pathname = usePathname();
   const router = useRouter();
-  const { session, logout, unreadDonorCount, unreadAdminCount } =
-    useDemoData();
+  const {
+    session,
+    logout,
+    unreadDonorCount,
+    unreadAdminCount,
+    currency,
+    setCurrency,
+  } = useDemoData();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const isAdmin = variant === "admin";
@@ -251,6 +258,16 @@ export function AppShell({ variant, nav, children }: AppShellProps) {
           </div>
 
           <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setCurrency(currency === "USD" ? "BDT" : "USD")}
+              className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full border border-border bg-white px-2.5 text-[11px] font-bold text-ink transition-colors hover:border-brand/30 hover:bg-brand-soft hover:text-brand-dark"
+              title="Switch currency"
+              aria-label={`Switch currency. Current currency: ${currency}`}
+            >
+              {currency === "USD" ? "$ USD" : "৳ BDT"}
+              <ArrowLeftRight className="size-3" aria-hidden="true" />
+            </button>
             <Button
               asChild
               variant="ghost"

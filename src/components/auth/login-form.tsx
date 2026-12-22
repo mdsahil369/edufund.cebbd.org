@@ -62,7 +62,7 @@ export function LoginForm({ expired = false, next }: LoginFormProps) {
         : "Welcome back to EduFund CEBBD.",
     );
     router.push(
-      next ?? (result.role === "admin" ? "/admin" : "/dashboard"),
+      next ?? (result.role === "admin" ? "/admin" : "/students"),
     );
     router.refresh();
   });

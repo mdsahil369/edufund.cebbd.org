@@ -6,7 +6,6 @@ import {
   ArrowUpRight,
   CheckCircle2,
   GraduationCap,
-  RotateCcw,
   Save,
   Search,
   SlidersHorizontal,
@@ -159,49 +158,22 @@ export function AdminSupportPlans() {
 
 function SupportPlanForm({ student }: { student: Student }) {
   const { updateSupportPlans, fundingFor } = useDemoData();
-  const { format } = useCurrency();
-  const [monthly, setMonthly] = useState(String(student.supportPlans.monthly));
-  const [semester, setSemester] = useState(String(student.supportPlans.semester));
-  const [fullScholarship, setFullScholarship] = useState(
-    String(student.supportPlans.fullScholarship),
-  );
+  const { format, rate } = useCurrency();
+  // One fixed online payment plan: $17 per month, stored in BDT.
+  const monthlyAmount = Math.round(17 * rate);
 
   const funding = fundingFor(student.id);
 
-  const reset = () => {
-    setMonthly(String(student.supportPlans.monthly));
-    setSemester(String(student.supportPlans.semester));
-    setFullScholarship(String(student.supportPlans.fullScholarship));
-  };
-
   const save = async () => {
-    const monthlyAmount = Number(monthly);
-    const semesterAmount = Number(semester);
-    const scholarshipAmount = Number(fullScholarship);
-    if (
-      !Number.isFinite(monthlyAmount) ||
-      monthlyAmount < 100 ||
-      !Number.isFinite(semesterAmount) ||
-      semesterAmount < 100 ||
-      !Number.isFinite(scholarshipAmount) ||
-      scholarshipAmount < 100
-    ) {
-      toast.error(
-        "Monthly, semester, and full scholarship amounts must be ৳100 or more.",
-      );
-      return;
-    }
+    // One plan only. The unused plan columns keep safe default values so the
+    // database rows stay valid.
     const result = await updateSupportPlans(student.id, {
-      oneTimeOptions: student.supportPlans.oneTimeOptions,
+      oneTimeOptions: [monthlyAmount],
       monthly: monthlyAmount,
-      monthlyOptions: [
-        monthlyAmount,
-        Math.round((monthlyAmount * 1600) / 2100),
-        Math.round((monthlyAmount * 1100) / 2100),
-      ],
-      semester: semesterAmount,
-      semesterOptions: [semesterAmount, semesterAmount * 2],
-      fullScholarship: scholarshipAmount,
+      monthlyOptions: [monthlyAmount],
+      semester: 7000,
+      semesterOptions: [7000, 14000],
+      fullScholarship: student.requiredAmount,
     });
     if (!result.ok) {
       toast.error(result.error);
@@ -256,77 +228,37 @@ function SupportPlanForm({ student }: { student: Student }) {
 
       <section className="rounded-2xl border border-border bg-white shadow-sm">
         <div className="border-b border-border px-5 py-4">
-          <h2 className="text-[14px] font-bold text-navy">Donation amounts</h2>
+          <h2 className="text-[14px] font-bold text-navy">Monthly amount</h2>
           <p className="mt-0.5 text-[10.5px] text-slate-muted">
-            Amounts are saved in BDT. One-time donations use a custom amount
-            (minimum about $8 / ৳1,000).
+            One fixed plan: $17 per month. The amount is stored in BDT at the
+            site exchange rate and cannot be edited per student.
           </p>
         </div>
         <div className="grid gap-4 p-5 sm:grid-cols-2">
           <div>
-            <label
-              htmlFor="monthly"
-              className="mb-1 block text-[11.5px] font-semibold text-ink"
-            >
-              Monthly full support (৳)
-            </label>
-            <Input
-              id="monthly"
-              type="number"
-              value={monthly}
-              onChange={(event) => setMonthly(event.target.value)}
-            />
+            <span className="mb-1 block text-[11.5px] font-semibold text-ink">
+              Monthly sponsorship
+            </span>
+            <div className="flex h-10 items-center justify-between rounded-lg border border-brand/20 bg-brand-soft px-3">
+              <span className="text-[13px] font-bold text-brand-dark">
+                $17 / month
+              </span>
+              <span className="text-[11px] font-semibold text-slate-muted">
+                {format(monthlyAmount)}
+              </span>
+            </div>
             <p className="mt-1 text-[10px] text-slate-muted">
-              The two partial tiers are set as $13 and $9 equivalents
-              (1,600 and 1,100 at 2,100).
-            </p>
-          </div>
-          <div>
-            <label
-              htmlFor="semester"
-              className="mb-1 block text-[11.5px] font-semibold text-ink"
-            >
-              1 semester (৳)
-            </label>
-            <Input
-              id="semester"
-              type="number"
-              value={semester}
-              onChange={(event) => setSemester(event.target.value)}
-            />
-            <p className="mt-1 text-[10px] text-slate-muted">
-              2 semesters (one year) is shown as double this amount. Default:
-              ৳7,000 and ৳14,000.
-            </p>
-          </div>
-          <div>
-            <label
-              htmlFor="fullScholarship"
-              className="mb-1 block text-[11.5px] font-semibold text-ink"
-            >
-              Full scholarship (৳)
-            </label>
-            <Input
-              id="fullScholarship"
-              type="number"
-              value={fullScholarship}
-              onChange={(event) => setFullScholarship(event.target.value)}
-            />
-            <p className="mt-1 text-[10px] text-slate-muted">
-              Full diploma cost: ৳56,000 for 8 semesters.
+              Shown as the only support plan on the public profile and the
+              donation page.
             </p>
           </div>
           <div className="rounded-lg border border-brand/15 bg-brand-soft p-3 text-[10.5px] leading-relaxed text-slate-muted">
             <CheckCircle2 className="mr-1 inline size-3.5 text-brand" />
-            Saving updates the public profile immediately. The
-            donation flow will use the new amounts on the next visit.
+            Saving updates the public profile immediately. The donation flow
+            uses the new amount on the next visit.
           </div>
         </div>
         <div className="flex flex-col-reverse gap-2 border-t border-border px-5 py-3.5 sm:flex-row sm:justify-end">
-          <Button variant="outline" onClick={reset}>
-            <RotateCcw className="size-4" />
-            Reset fields
-          </Button>
           <Button onClick={save}>
             <Save className="size-4" />
             Save plans
@@ -335,10 +267,8 @@ function SupportPlanForm({ student }: { student: Student }) {
       </section>
 
       <div className="rounded-xl border border-dashed border-border bg-white px-4 py-3 text-[10.5px] leading-relaxed text-slate-muted">
-        Note: the full scholarship amount is the total campaign requirement used
-        for the “Full scholarship” option. Keep it aligned with the student&apos;s
-        required amount unless the campaign is intentionally split into smaller
-        goals.
+        Note: every student has one support plan — monthly sponsorship. The
+        required amount (৳56,000 for a diploma) is set in the student form.
       </div>
     </div>
   );

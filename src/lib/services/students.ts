@@ -211,6 +211,15 @@ export async function getFeaturedStudents(limit = 6): Promise<Student[]> {
   return published.slice(0, limit);
 }
 
+/**
+ * How many students are live on the public site. Use this instead of a
+ * hard-coded number in headings and descriptions.
+ */
+export async function getPublishedStudentCount(): Promise<number> {
+  const published = await loadPublishedStudents();
+  return published.length;
+}
+
 export async function getStudentBySlug(slug: string): Promise<Student | null> {
   const published = await loadPublishedStudents();
   return published.find((student) => student.slug === slug) ?? null;

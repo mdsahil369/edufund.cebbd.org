@@ -6,8 +6,6 @@ import {
   ArrowRight,
   BadgeCheck,
   BookOpen,
-  CalendarClock,
-  CalendarDays,
   ChevronRight,
   GraduationCap,
   Heart,
@@ -44,7 +42,6 @@ import {
   donationTypeLabels,
   formatDate,
 } from "@/lib/utils";
-import { MIN_ONE_TIME_BDT } from "@/lib/currency";
 import { Money } from "@/lib/use-currency";
 import { toPublicStudent } from "@/lib/students";
 
@@ -100,71 +97,9 @@ export default async function StudentProfilePage({
     .slice(0, 3)
     .map(toPublicStudent);
 
-  const monthlyOptions =
-    student.supportPlans.monthlyOptions.length > 0
-      ? student.supportPlans.monthlyOptions
-      : [student.supportPlans.monthly];
-  const semesterOptions =
-    student.supportPlans.semesterOptions.length > 0
-      ? student.supportPlans.semesterOptions
-      : [student.supportPlans.semester, student.supportPlans.semester * 2];
-
-  const supportOptions = [
-    {
-      type: "one-time",
-      icon: Heart,
-      label: "One-time donation",
-      amount: (
-        <>
-          From <Money amount={MIN_ONE_TIME_BDT} />
-        </>
-      ),
-      description: "Give any amount you choose",
-      recommended: false,
-      tiers: [] as number[],
-      tierLabels: [] as string[],
-    },
-    {
-      type: "monthly",
-      icon: CalendarClock,
-      label: "Monthly sponsorship",
-      amount: (
-        <>
-          <Money amount={student.supportPlans.monthly} /> / month
-        </>
-      ),
-      description: "Full support — most popular",
-      recommended: true,
-      tiers: monthlyOptions,
-      tierLabels: monthlyOptions.map((_, index) =>
-        index === 0 ? "full" : "partial",
-      ),
-    },
-    {
-      type: "semester",
-      icon: CalendarDays,
-      label: "Semester sponsorship",
-      amount: (
-        <>
-          <Money amount={student.supportPlans.semester} /> / semester
-        </>
-      ),
-      description: "1 semester or 2 semesters (one year)",
-      recommended: false,
-      tiers: semesterOptions,
-      tierLabels: ["1 semester", "2 semesters (1 year)"],
-    },
-    {
-      type: "full-scholarship",
-      icon: GraduationCap,
-      label: "Full scholarship",
-      amount: <Money amount={student.supportPlans.fullScholarship} />,
-      description: "Meet the remaining campaign need",
-      recommended: false,
-      tiers: [] as number[],
-      tierLabels: [] as string[],
-    },
-  ];
+  // One support plan only: the monthly amount set by the admin ($17 default).
+  const monthlyAmount =
+    student.supportPlans.monthly > 0 ? student.supportPlans.monthly : 2100;
 
   return (
     <>
@@ -294,6 +229,32 @@ export default async function StudentProfilePage({
                   </span>
                 </div>
                 <FundingProgress percent={funding.percent} className="h-2.5" />
+              </div>
+
+              <div className="mt-5 flex flex-col gap-3 rounded-2xl border border-brand/30 bg-brand-soft p-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="min-w-0">
+                  <p className="text-[10px] font-bold tracking-[0.16em] text-brand-dark uppercase">
+                    Monthly sponsorship
+                  </p>
+                  <p className="mt-0.5 flex items-baseline gap-1">
+                    <span className="text-xl font-extrabold text-navy">
+                      <Money amount={monthlyAmount} />
+                    </span>
+                    <span className="text-[11.5px] font-semibold text-slate-muted">
+                      / month
+                    </span>
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-slate-muted">
+                    One plan only — paid by bKash, Nagad or bank.
+                  </p>
+                </div>
+                <Button asChild size="lg" className="w-full sm:w-auto">
+                  <Link href={`/students/${student.slug}/donate`}>
+                    <Heart className="size-4" aria-hidden="true" />
+                    Support {firstName}
+                    <ArrowRight className="size-4" aria-hidden="true" />
+                  </Link>
+                </Button>
               </div>
             </div>
           </div>
@@ -516,87 +477,51 @@ export default async function StudentProfilePage({
         </div>
 
         <aside className="space-y-5 lg:sticky lg:top-24">
-          <div className="overflow-hidden rounded-2xl border border-border bg-white shadow-[0_1px_2px_rgba(16,42,67,0.04)]">
-            <div className="bg-navy p-5 text-white">
-              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-white/45">
+          <div className="overflow-hidden rounded-2xl border-2 border-brand bg-white shadow-[0_18px_45px_-32px_rgba(19,139,96,0.7)]">
+            <div className="relative bg-gradient-to-br from-brand-deep to-brand-dark p-5 text-white">
+              <span className="absolute top-0 right-0 rounded-bl-xl bg-white/15 px-3 py-1 text-[9.5px] font-bold tracking-wider uppercase">
+                Only plan
+              </span>
+              <p className="text-[10px] font-bold tracking-[0.18em] text-white/50 uppercase">
                 Support {firstName}
               </p>
               <p className="mt-1 text-[15px] font-bold">
-                Choose how you would like to help
+                Monthly sponsorship
               </p>
-              <p className="mt-1 text-[11.5px] leading-relaxed text-white/60">
-                All payments are made manually and verified by our team.
+              <p className="mt-2 flex items-baseline gap-1">
+                <span className="text-[1.75rem] leading-none font-extrabold">
+                  <Money amount={monthlyAmount} />
+                </span>
+                <span className="text-[12px] font-semibold text-white/70">
+                  / month
+                </span>
+              </p>
+              <p className="mt-2 text-[11.5px] leading-relaxed text-white/65">
+                One simple plan. Send it each month by bKash, Nagad or bank. Our
+                team verifies every payment by hand.
               </p>
             </div>
-            <div className="space-y-2.5 p-4">
-              {supportOptions.map((option) => (
-                <Link
-                  key={option.type}
-                  href={`/students/${student.slug}/donate?type=${option.type}`}
-                  className={
-                    option.recommended
-                      ? "group relative block rounded-xl border-2 border-brand bg-brand-soft p-3 transition-colors hover:border-brand-dark"
-                      : "group flex items-center gap-3 rounded-xl border border-border p-3 transition-colors hover:border-brand/30 hover:bg-brand-soft"
-                  }
-                >
-                  {option.recommended ? (
-                    <>
-                      <span className="absolute -top-2 right-3 rounded-full bg-brand px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white">
-                        Most popular
-                      </span>
-                      <div className="flex items-center gap-3">
-                        <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-brand text-white">
-                          <option.icon className="size-4" aria-hidden="true" />
-                        </span>
-                        <div className="min-w-0 flex-1">
-                          <p className="text-[12.5px] font-bold text-navy">
-                            {option.label}
-                          </p>
-                          <p className="text-[12.5px] font-extrabold text-brand-dark">
-                            {option.amount}
-                          </p>
-                        </div>
-                        <ArrowRight className="size-4 shrink-0 text-brand" />
-                      </div>
-                      {option.tiers.length > 1 && (
-                        <div className="mt-2.5 flex flex-wrap gap-1.5">
-                          {option.tiers.map((tier, index) => (
-                            <span
-                              key={tier}
-                              className="rounded-full border border-brand/20 bg-white px-2 py-1 text-[10.5px] font-semibold text-brand-dark"
-                            >
-                              <Money amount={tier} />{" "}
-                              {option.tierLabels[index] ??
-                                (index === 0 ? "full" : "partial")}
-                            </span>
-                          ))}
-                        </div>
-                      )}
-                    </>
-                  ) : (
-                    <>
-                      <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-brand-light text-brand-dark">
-                        <option.icon className="size-4" aria-hidden="true" />
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <p className="text-[12.5px] font-semibold text-ink">
-                          {option.label}
-                        </p>
-                        <p className="text-[11.5px] font-bold text-brand-dark">
-                          {option.amount}
-                        </p>
-                        <p className="text-[10.5px] text-slate-muted">
-                          {option.description}
-                        </p>
-                      </div>
-                      <ArrowRight className="size-4 shrink-0 text-slate-300 transition-transform group-hover:translate-x-0.5 group-hover:text-brand" />
-                    </>
-                  )}
+            <div className="p-4">
+              <Button asChild size="lg" className="w-full">
+                <Link href={`/students/${student.slug}/donate`}>
+                  <Heart className="size-4" aria-hidden="true" />
+                  Sponsor {firstName} now
+                  <ArrowRight className="size-4" aria-hidden="true" />
                 </Link>
-              ))}
+              </Button>
+              <ul className="mt-3 space-y-1.5 text-[11px] leading-relaxed text-slate-muted">
+                <li className="flex items-start gap-1.5">
+                  <BadgeCheck className="mt-0.5 size-3.5 shrink-0 text-brand" />
+                  Payments verified by the CEBBD finance team
+                </li>
+                <li className="flex items-start gap-1.5">
+                  <BadgeCheck className="mt-0.5 size-3.5 shrink-0 text-brand" />
+                  Fees paid directly to the institution
+                </li>
+              </ul>
             </div>
             <div className="border-t border-border bg-surface px-4 py-3 text-[10.5px] leading-relaxed text-slate-muted">
-              Amounts are configured by the CEBBD admin team and may be updated.
+              The amount is set by the CEBBD admin team and may be updated.
             </div>
           </div>
 

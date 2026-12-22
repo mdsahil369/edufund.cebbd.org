@@ -74,7 +74,7 @@ export function SiteHeader() {
   const dashboardHref = session?.role === "admin" ? "/admin" : "/dashboard";
 
   return (
-    <header>
+    <header className="sticky top-0 z-50">
       <div className="bg-navy text-white/75">
         <div className="container-page flex h-9 min-w-0 items-center justify-between gap-3 text-[11px] sm:text-xs">
           <div className="flex min-w-0 items-center gap-3">
@@ -116,7 +116,7 @@ export function SiteHeader() {
 
       <div
         className={cn(
-          "sticky top-0 z-50 border-b border-transparent bg-white/95 backdrop-blur-md transition-shadow duration-300",
+          "border-b border-transparent bg-white/95 backdrop-blur-md transition-shadow duration-300",
           scrolled && "border-border shadow-[0_4px_24px_-12px_rgba(16,42,67,0.18)]",
         )}
       >

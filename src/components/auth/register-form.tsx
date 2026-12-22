@@ -104,7 +104,7 @@ export function RegisterForm() {
     }
 
     toast.success("Your donor account is ready. Welcome to EduFund CEBBD.");
-    router.push("/dashboard");
+    router.push("/students");
   });
 
   if (confirmationEmail) {
