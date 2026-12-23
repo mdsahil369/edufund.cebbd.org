@@ -41,13 +41,21 @@ const methods: PaymentMethodId[] = [
  * Lets an admin record a donation the team received personally. Approved rows
  * immediately count toward the student's campaign.
  */
-export function ManualDonationDialog() {
+export function ManualDonationDialog({
+  studentId: presetStudentId,
+  triggerLabel = "Add manual donation",
+  triggerVariant = "default",
+}: {
+  studentId?: string;
+  triggerLabel?: string;
+  triggerVariant?: "default" | "outline";
+} = {}) {
   const { donors, students, addManualDonation } = useDemoData();
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
 
   const [donorId, setDonorId] = useState("");
-  const [studentId, setStudentId] = useState("");
+  const [studentId, setStudentId] = useState(presetStudentId ?? "");
   const [amount, setAmount] = useState("");
   const [method, setMethod] = useState<PaymentMethodId>("bkash");
   const [transactionId, setTransactionId] = useState("");
@@ -60,7 +68,7 @@ export function ManualDonationDialog() {
 
   const reset = () => {
     setDonorId("");
-    setStudentId("");
+    setStudentId(presetStudentId ?? "");
     setAmount("");
     setMethod("bkash");
     setTransactionId("");
@@ -123,9 +131,9 @@ export function ManualDonationDialog() {
       }}
     >
       <DialogTrigger asChild>
-        <Button>
+        <Button variant={triggerVariant}>
           <Plus className="size-4" />
-          Add manual donation
+          {triggerLabel}
         </Button>
       </DialogTrigger>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">

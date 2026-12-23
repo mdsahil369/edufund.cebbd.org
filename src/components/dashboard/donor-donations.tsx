@@ -283,6 +283,23 @@ export function DonorDonations() {
                           {donationStatusLabels[donation.status]}
                         </StatusPill>
                       </button>
+                      {donation.reviewNote && (
+                        <p
+                          className={
+                            "mx-5 mb-3 rounded-lg px-3 py-2 text-[11.5px] leading-relaxed " +
+                            (donation.status === "rejected"
+                              ? "bg-red-50 text-red-700"
+                              : "bg-emerald-50 text-emerald-800")
+                          }
+                        >
+                          <span className="font-semibold">
+                            {donation.status === "rejected"
+                              ? "Note from the CEBBD team: "
+                              : "Message from the CEBBD team: "}
+                          </span>
+                          {donation.reviewNote}
+                        </p>
+                      )}
                     </li>
                   );
                 })}
@@ -331,6 +348,23 @@ export function DonorDonations() {
                         </span>
                       </div>
                     </button>
+                    {donation.reviewNote && (
+                      <p
+                        className={
+                          "mx-4 mb-3 rounded-lg px-3 py-2 text-[11.5px] leading-relaxed " +
+                          (donation.status === "rejected"
+                            ? "bg-red-50 text-red-700"
+                            : "bg-emerald-50 text-emerald-800")
+                        }
+                      >
+                        <span className="font-semibold">
+                          {donation.status === "rejected"
+                            ? "Note from the CEBBD team: "
+                            : "Message from the CEBBD team: "}
+                        </span>
+                        {donation.reviewNote}
+                      </p>
+                    )}
                   </li>
                 );
               })}
@@ -405,12 +439,18 @@ export function DonorDonations() {
                   </div>
                 )}
 
-                {selected.reviewNote && (
-                  <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-[12px] leading-relaxed text-red-700">
-                    <p className="mb-1 font-semibold">Review note</p>
-                    {selected.reviewNote}
-                  </div>
-                )}
+                {selected.reviewNote &&
+                  (selected.status === "rejected" ? (
+                    <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-[12px] leading-relaxed text-red-700">
+                      <p className="mb-1 font-semibold">Note from the CEBBD team</p>
+                      {selected.reviewNote}
+                    </div>
+                  ) : (
+                    <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-[12px] leading-relaxed text-emerald-800">
+                      <p className="mb-1 font-semibold">Message from the CEBBD team</p>
+                      {selected.reviewNote}
+                    </div>
+                  ))}
 
                 {selected.status === "pending" && (
                   <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-[11.5px] leading-relaxed text-amber-800">

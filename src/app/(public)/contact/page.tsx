@@ -52,12 +52,6 @@ const faqs = [
     answer:
       "Each student profile has one plan: monthly sponsorship ($17 per month by default). The amount is set by the CEBBD team for that student. Each month you send the payment by bKash, Nagad or bank, submit the transaction ID, and the team records it against the same campaign.",
   },
-  {
-    id: "faq-5",
-    question: "How can my organisation partner with CEBBD?",
-    answer:
-      "We work with polytechnic and nursing institutes, local NGOs, and mission-aligned companies. Send us a message with the subject “Partnership” and a short description of your organisation. Our team will follow up to discuss scope and verification.",
-  },
 ];
 
 export default function ContactPage() {

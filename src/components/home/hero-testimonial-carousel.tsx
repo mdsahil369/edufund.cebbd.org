@@ -55,7 +55,8 @@ export function HeroTestimonialCarousel({
       />
 
       <figure className="relative overflow-hidden rounded-2xl border border-border bg-white p-1.5 shadow-[0_1px_2px_rgba(16,42,67,0.05),0_16px_36px_-26px_rgba(16,42,67,0.35)] ring-1 ring-black/[0.02]">
-        <div className="relative aspect-[4/5] w-full overflow-hidden rounded-xl bg-surface sm:aspect-[5/5.3]">
+        {/* Square frame: a 1:1 upload fits exactly, on mobile and desktop. */}
+        <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-surface">
           {testimonials.map((item, itemIndex) => (
             <Image
               key={item.id}

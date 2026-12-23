@@ -14,8 +14,10 @@ import {
   Clock3,
   Copy,
   Landmark,
+  HandCoins,
   Loader2,
   LockKeyhole,
+  MessageCircle,
   Phone,
   ShieldCheck,
   Smartphone,
@@ -25,6 +27,7 @@ import { toast } from "sonner";
 import { StudentAvatar } from "@/components/students/student-avatar";
 import { FundingProgress } from "@/components/students/funding-progress";
 import { StatusPill } from "@/components/shared/status-pill";
+import { ManualDonationDialog } from "@/components/admin/manual-donation-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -240,6 +243,36 @@ export function DonationWizard({ student, funding }: DonationWizardProps) {
     );
   }
 
+  // Admin accounts are not donors, so they cannot donate in their own name.
+  // They record the payment with the manual donation form instead, and the row
+  // is saved against the real donor.
+  if (session?.role === "admin") {
+    return (
+      <div className="mx-auto max-w-lg rounded-2xl border border-border bg-white p-7 text-center shadow-sm">
+        <span className="mx-auto inline-flex size-12 items-center justify-center rounded-2xl bg-brand-light text-brand-dark">
+          <HandCoins className="size-5" />
+        </span>
+        <h2 className="mt-4 text-lg font-bold text-navy">
+          Record a payment for this student
+        </h2>
+        <p className="mt-2 text-[12.5px] leading-relaxed text-slate-muted">
+          You are signed in as an admin. Admin accounts cannot donate as a donor.
+          Choose the donor who paid for {student.fullName.split(" ")[0]}, then save
+          the payment. The donation counts toward the campaign at once.
+        </p>
+        <div className="mt-5 flex flex-col items-center gap-2">
+          <ManualDonationDialog
+            studentId={student.id}
+            triggerLabel="Record this payment"
+          />
+          <Button asChild variant="ghost" size="sm">
+            <Link href="/admin/donations">Open donations in the admin panel</Link>
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
   if (!session || session.role !== "donor") {
     return (
       <div className="mx-auto max-w-lg rounded-2xl border border-border bg-white p-7 text-center shadow-sm">
@@ -379,9 +412,10 @@ export function DonationWizard({ student, funding }: DonationWizardProps) {
                 </span>
               </p>
               <p className="mt-2 text-[12px] leading-relaxed text-slate-muted">
-                Send this amount each month. You pay manually and our team
-                records it against {student.fullName.split(" ")[0]}&apos;s
-                campaign. Stop any month by simply not sending the payment.
+                Send this amount each month and keep{" "}
+                {student.fullName.split(" ")[0]}&apos;s education going. Every
+                month of your support brings this campaign closer to the goal,
+                and our team records each payment against it.
               </p>
             </div>
 
@@ -503,6 +537,23 @@ export function DonationWizard({ student, funding }: DonationWizardProps) {
                 </TabsContent>
 
                 <TabsContent value="international" className="mt-3 space-y-2">
+                  {whatsappContact.name && (
+                    <div className="rounded-xl border border-brand/25 bg-brand-soft p-3">
+                      <p className="text-[11px] font-semibold text-brand-dark">
+                        Paying from abroad? Message our President on WhatsApp
+                        before you send the transfer.
+                      </p>
+                      <a
+                        href={`https://wa.me/${whatsappContact.number.replace(/[^0-9]/g, "")}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-1 inline-flex items-center gap-1.5 text-[13.5px] font-extrabold text-brand underline decoration-brand/40 underline-offset-2 transition-colors hover:text-brand-dark"
+                      >
+                        <MessageCircle className="size-4" />
+                        {whatsappContact.name}
+                      </a>
+                    </div>
+                  )}
                   <ol className="space-y-1.5 text-[11px] leading-relaxed text-slate-muted">
                     {internationalSteps.map((item, index) => (
                       <li key={item} className="flex gap-1.5">

@@ -18,6 +18,27 @@ html {
   scrollbar-gutter: stable;
 }
 
+/*
+ * Radix (Select, Dropdown, Dialog) locks the page by injecting styles on <body>:
+ *   overflow: hidden, position: relative, margin-right: <scrollbar width>.
+ * On this site the page scrolls on <html>, so those body styles turned <body>
+ * into its own scroll box. The sticky header then stuck to the locked body
+ * instead of the page and scrolled out of view, and the added margin slid the
+ * page sideways.
+ * Fix: keep <body> untouched and put the scroll lock on <html>. The page offset
+ * is kept, the header stays visible, and no margin is added.
+ */
+html body[data-scroll-locked] {
+  position: static !important;
+  overflow: visible !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+html:has(body[data-scroll-locked]) {
+  overflow-y: hidden !important;
+}
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {

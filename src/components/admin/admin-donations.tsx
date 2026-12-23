@@ -69,6 +69,10 @@ export function AdminDonations() {
 
   const [status, setStatus] = useState<DonationStatus | "all">("pending");
   const [method, setMethod] = useState<PaymentMethodId | "all">("all");
+  const [donorId, setDonorId] = useState("all");
+  const [studentId, setStudentId] = useState("all");
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<Donation | null>(null);
   const [reviewNote, setReviewNote] = useState("");
@@ -101,6 +105,12 @@ export function AdminDonations() {
     return sorted.filter((donation) => {
       if (status !== "all" && donation.status !== status) return false;
       if (method !== "all" && donation.method !== method) return false;
+      if (donorId !== "all" && donation.donorId !== donorId) return false;
+      if (studentId !== "all" && donation.studentId !== studentId)
+        return false;
+      const day = donation.submittedAt.slice(0, 10);
+      if (from && day < from) return false;
+      if (to && day > to) return false;
       if (!query) return true;
       const donor = donors.find((item) => item.id === donation.donorId);
       const student = students.find((item) => item.id === donation.studentId);
@@ -116,7 +126,87 @@ export function AdminDonations() {
         .toLowerCase()
         .includes(query);
     });
-  }, [sorted, status, method, search, donors, students]);
+  }, [
+    sorted,
+    status,
+    method,
+    donorId,
+    studentId,
+    from,
+    to,
+    search,
+    donors,
+    students,
+  ]);
+
+  const filteredTotal = filtered.reduce(
+    (sum, donation) => sum + donation.amount,
+    0,
+  );
+
+  const hasFilters =
+    status !== "all" ||
+    method !== "all" ||
+    donorId !== "all" ||
+    studentId !== "all" ||
+    from !== "" ||
+    to !== "" ||
+    search.trim() !== "";
+
+  const resetFilters = () => {
+    setStatus("all");
+    setMethod("all");
+    setDonorId("all");
+    setStudentId("all");
+    setFrom("");
+    setTo("");
+    setSearch("");
+  };
+
+  const dayString = (date: Date) =>
+    `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+
+  const applyRange = (range: "all" | "today" | "7days" | "month") => {
+    if (range === "all") {
+      setFrom("");
+      setTo("");
+      return;
+    }
+
+    const now = new Date();
+    setTo(dayString(now));
+
+    if (range === "today") {
+      setFrom(dayString(now));
+      return;
+    }
+
+    if (range === "7days") {
+      const start = new Date(now);
+      start.setDate(start.getDate() - 6);
+      setFrom(dayString(start));
+      return;
+    }
+
+    setFrom(dayString(new Date(now.getFullYear(), now.getMonth(), 1)));
+  };
+
+  // Which quick range is on, so the active chip stays highlighted.
+  const activeRange = useMemo(() => {
+    if (!from && !to) return "all";
+    const now = new Date();
+    const today = dayString(now);
+    const last7 = new Date(now);
+    last7.setDate(last7.getDate() - 6);
+    const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+    if (from === today && to === today) return "today";
+    if (from === dayString(last7) && to === today) return "7days";
+    if (from === dayString(monthStart) && to === today) return "month";
+    return "custom";
+  }, [from, to]);
+
+  const activeFilterClass =
+    "border-brand bg-brand-light font-semibold text-brand-dark";
 
   if (!hydrated) {
     return (
@@ -147,7 +237,10 @@ export function AdminDonations() {
   const approve = async () => {
     if (!selected || reviewing) return;
     setReviewing(true);
-    const result = await approveDonation(selected.id);
+    const result = await approveDonation(
+      selected.id,
+      reviewNote.trim() || undefined,
+    );
     setReviewing(false);
 
     if (!result.ok) {
@@ -288,7 +381,13 @@ export function AdminDonations() {
               value={method}
               onValueChange={(value) => setMethod(value as PaymentMethodId | "all")}
             >
-              <SelectTrigger className="h-9 text-[12px] sm:w-48" aria-label="Filter by payment method">
+              <SelectTrigger
+                className={cn(
+                  "h-9 text-[12px] sm:w-48",
+                  method !== "all" && activeFilterClass,
+                )}
+                aria-label="Filter by payment method"
+              >
                 <SelectValue placeholder="Payment method" />
               </SelectTrigger>
               <SelectContent>
@@ -299,6 +398,137 @@ export function AdminDonations() {
               </SelectContent>
             </Select>
           </div>
+
+          {/* Date range, donor and student filters */}
+          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+            <label className="space-y-1">
+              <span className="block text-[10px] font-bold tracking-wider text-slate-muted uppercase">
+                From date
+              </span>
+              <Input
+                type="date"
+                value={from}
+                max={to || undefined}
+                onChange={(event) => setFrom(event.target.value)}
+                aria-label="Show donations from this date"
+                className={cn("h-9 text-[12px]", from && activeFilterClass)}
+              />
+            </label>
+            <label className="space-y-1">
+              <span className="block text-[10px] font-bold tracking-wider text-slate-muted uppercase">
+                To date
+              </span>
+              <Input
+                type="date"
+                value={to}
+                min={from || undefined}
+                onChange={(event) => setTo(event.target.value)}
+                aria-label="Show donations up to this date"
+                className={cn("h-9 text-[12px]", to && activeFilterClass)}
+              />
+            </label>
+            <label className="space-y-1">
+              <span className="block text-[10px] font-bold tracking-wider text-slate-muted uppercase">
+                Donor
+              </span>
+              <Select value={donorId} onValueChange={setDonorId}>
+                <SelectTrigger
+                  className={cn(
+                    "h-9 w-full text-[12px]",
+                    donorId !== "all" && activeFilterClass,
+                  )}
+                  aria-label="Filter by donor"
+                >
+                  <SelectValue placeholder="All donors" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All donors</SelectItem>
+                  {[...donors]
+                    .sort((a, b) => a.fullName.localeCompare(b.fullName))
+                    .map((donor) => (
+                      <SelectItem key={donor.id} value={donor.id}>
+                        {donor.fullName}
+                      </SelectItem>
+                    ))}
+                </SelectContent>
+              </Select>
+            </label>
+            <label className="space-y-1">
+              <span className="block text-[10px] font-bold tracking-wider text-slate-muted uppercase">
+                Student
+              </span>
+              <Select value={studentId} onValueChange={setStudentId}>
+                <SelectTrigger
+                  className={cn(
+                    "h-9 w-full text-[12px]",
+                    studentId !== "all" && activeFilterClass,
+                  )}
+                  aria-label="Filter by student"
+                >
+                  <SelectValue placeholder="All students" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All students</SelectItem>
+                  {[...students]
+                    .sort((a, b) => a.fullName.localeCompare(b.fullName))
+                    .map((student) => (
+                      <SelectItem key={student.id} value={student.id}>
+                        {student.fullName}
+                      </SelectItem>
+                    ))}
+                </SelectContent>
+              </Select>
+            </label>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-[10px] font-bold tracking-wider text-slate-muted uppercase">
+              Quick range
+            </span>
+            {([
+              ["today", "Today"],
+              ["7days", "Last 7 days"],
+              ["month", "This month"],
+              ["all", "All time"],
+            ] as const).map(([range, label]) => (
+              <button
+                key={range}
+                type="button"
+                onClick={() => applyRange(range)}
+                aria-pressed={activeRange === range}
+                className={cn(
+                  "rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors",
+                  activeRange === range
+                    ? "border-brand bg-brand text-white"
+                    : "border-border bg-white text-slate-muted hover:border-brand/30 hover:text-brand-dark",
+                )}
+              >
+                {label}
+              </button>
+            ))}
+            {hasFilters && (
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-border bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-muted transition-colors hover:border-brand/30 hover:text-brand-dark"
+              >
+                <XCircle className="size-3" />
+                Reset all filters
+              </button>
+            )}
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-surface px-4 py-2.5">
+          <p className="text-[11.5px] text-slate-muted">
+            Showing <span className="font-bold text-ink">{filtered.length}</span>{" "}
+            of <span className="font-bold text-ink">{donations.length}</span>{" "}
+            donations
+          </p>
+          <p className="text-[11.5px] text-slate-muted">
+            Total in this view:{" "}
+            <span className="font-bold text-ink">{format(filteredTotal)}</span>
+          </p>
         </div>
 
         {filtered.length === 0 ? (
@@ -319,11 +549,7 @@ export function AdminDonations() {
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => {
-                    setStatus("all");
-                    setMethod("all");
-                    setSearch("");
-                  }}
+                  onClick={resetFilters}
                 >
                   Show all donations
                 </Button>

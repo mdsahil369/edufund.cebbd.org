@@ -212,7 +212,7 @@ interface DemoContextValue extends DemoDataState {
     message?: string;
     status?: "pending" | "approved";
   }) => Promise<DonorActionResult>;
-  approveDonation: (id: string) => Promise<DonorActionResult>;
+  approveDonation: (id: string, note?: string) => Promise<DonorActionResult>;
   rejectDonation: (id: string, note: string) => Promise<DonorActionResult>;
   deleteDonation: (id: string) => Promise<DonorActionResult>;
   startConversation: (
@@ -626,8 +626,8 @@ export function DemoProvider({ children }: { children: ReactNode }) {
   );
 
   const approveDonation = useCallback(
-    async (id: string): Promise<DonorActionResult> => {
-      const result = await reviewDonationAction(id, "approved");
+    async (id: string, note?: string): Promise<DonorActionResult> => {
+      const result = await reviewDonationAction(id, "approved", note);
       if (!result.ok) return result;
 
       setState((previous) => ({

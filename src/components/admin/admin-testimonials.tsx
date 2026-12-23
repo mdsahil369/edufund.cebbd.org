@@ -144,10 +144,10 @@ export function AdminTestimonials({ testimonials }: AdminTestimonialsProps) {
                 <img
                   src={testimonial.image}
                   alt=""
-                  className="aspect-[4/5] w-full bg-surface object-contain"
+                  className="aspect-square w-full bg-surface object-contain"
                 />
               ) : (
-                <div className="flex aspect-[4/5] w-full items-center justify-center bg-brand-light text-[28px] font-bold text-brand-dark">
+                <div className="flex aspect-square w-full items-center justify-center bg-brand-light text-[28px] font-bold text-brand-dark">
                   {testimonial.studentName.slice(0, 2).toUpperCase()}
                 </div>
               )}
@@ -228,7 +228,7 @@ export function AdminTestimonials({ testimonials }: AdminTestimonialsProps) {
               onChange={(url) => setForm((current) => ({ ...current, image: url }))}
               onRemove={() => setForm((current) => ({ ...current, image: "" }))}
               label="Testimonial image"
-              hint="Upload the finished testimonial image. Use a portrait (4:5) image for the homepage carousel."
+              hint="Upload the finished testimonial image. Use a square (1:1) image for the homepage carousel."
             />
 
             <div className="grid gap-4 sm:grid-cols-2">

@@ -44,6 +44,8 @@ export function StudentDirectory({
   const [status, setStatus] = useState<CampaignStatus | "all">("all");
   const [sort, setSort] = useState<StudentSort>("newest");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  // Mobile only: the filter button opens the four selects.
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
@@ -96,12 +98,14 @@ export function StudentDirectory({
 
   const visible = filtered.slice(0, visibleCount);
   const hasMore = visible.length < filtered.length;
-  const hasActiveFilters =
-    search.trim() !== "" ||
-    category !== "all" ||
-    district !== "all" ||
-    status !== "all" ||
-    sort !== "newest";
+  const activeFilterCount = [
+    category !== "all",
+    district !== "all",
+    status !== "all",
+    sort !== "newest",
+  ].filter(Boolean).length;
+
+  const hasActiveFilters = search.trim() !== "" || activeFilterCount > 0;
 
   const clearFilters = () => {
     setSearch("");
@@ -160,8 +164,8 @@ export function StudentDirectory({
       </div>
 
       <div className="mt-5 rounded-2xl border border-border bg-white p-4 shadow-[0_1px_2px_rgba(16,42,67,0.04)]">
-        <div className="flex flex-col gap-3 lg:flex-row">
-          <div className="relative flex-1">
+        <div className="flex flex-wrap items-center gap-2 lg:flex-nowrap">
+          <div className="relative min-w-0 flex-1">
             <Search
               className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-slate-muted"
               aria-hidden="true"
@@ -185,7 +189,34 @@ export function StudentDirectory({
             )}
           </div>
 
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:flex">
+          <button
+            type="button"
+            onClick={() => setFiltersOpen((open) => !open)}
+            aria-expanded={filtersOpen}
+            aria-controls="student-filters"
+            className={cn(
+              "inline-flex h-10 shrink-0 items-center gap-2 rounded-lg border px-3 text-[12.5px] font-semibold transition-colors lg:hidden",
+              filtersOpen || activeFilterCount > 0
+                ? "border-brand bg-brand-soft text-brand-dark"
+                : "border-border bg-white text-ink",
+            )}
+          >
+            <SlidersHorizontal className="size-4" />
+            Filters
+            {activeFilterCount > 0 && (
+              <span className="rounded-full bg-brand px-1.5 text-[10px] font-bold text-white">
+                {activeFilterCount}
+              </span>
+            )}
+          </button>
+
+          <div
+            id="student-filters"
+            className={cn(
+              "w-full gap-3 lg:flex lg:w-auto lg:items-center",
+              filtersOpen ? "grid grid-cols-2 sm:grid-cols-4" : "hidden",
+            )}
+          >
             <Select value={category} onValueChange={setCategory}>
               <SelectTrigger className="h-10 w-full lg:w-[170px]" aria-label="Filter by category">
                 <SelectValue placeholder="Category" />
